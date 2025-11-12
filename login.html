@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Delipayroll</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            padding: 2.5rem;
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .login-header h1 {
+            color: #1e3c72;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .login-header p {
+            color: #6c757d;
+            margin: 0;
+        }
+        
+        .form-floating {
+            margin-bottom: 1rem;
+        }
+        
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #1e3c72;
+            box-shadow: 0 0 0 0.2rem rgba(30, 60, 114, 0.25);
+        }
+        
+        .btn-login {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(30, 60, 114, 0.4);
+        }
+        
+        .btn-login:disabled {
+            opacity: 0.6;
+            transform: none;
+        }
+        
+        .alert {
+            border-radius: 10px;
+            border: none;
+        }
+        
+        .logo-icon {
+            font-size: 3rem;
+            color: #1e3c72;
+            margin-bottom: 1rem;
+        }
+        
+        .input-group-text {
+            border-radius: 10px 0 0 10px;
+            border: 2px solid #e9ecef;
+            border-right: none;
+            background: transparent;
+        }
+        
+        .password-toggle {
+            cursor: pointer;
+            border-radius: 0 10px 10px 0;
+            border: 2px solid #e9ecef;
+            border-left: none;
+            background: transparent;
+        }
+        
+        .password-toggle:hover {
+            background-color: #f8f9fa;
+        }
+
+        .office-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .office-bissonnet { background-color: #e7f3ff; color: #0d6efd; }
+        .office-dallas { background-color: #fff3cd; color: #664d03; }
+        .office-west { background-color: #d1e7dd; color: #0f5132; }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="bi bi-shield-lock-fill logo-icon"></i>
+                <h1>Delipayroll</h1>
+                <p>Acceso al Sistema Administrativo</p>
+            </div>
+            
+            <div id="alert-container"></div>
+            
+            <form id="login-form">
+                <div class="form-floating mb-3">
+                    <input type="text" class="form-control" id="username" placeholder="admin" required>
+                    <label for="username">
+                        <i class="bi bi-person-fill me-2"></i>Usuario
+                    </label>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <select class="form-select" id="office" required>
+                        <option value="">Seleccionar sede...</option>
+                        <option value="Bissonnet">🏢 Bissonnet</option>
+                        <option value="Dallas">🏢 Dallas</option>
+                        <option value="West">🏢 West</option>
+                    </select>
+                    <label for="office">
+                        <i class="bi bi-building me-2"></i>Sede
+                    </label>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="bi bi-lock-fill"></i>
+                        </span>
+                        <div class="form-floating">
+                            <input type="password" class="form-control" id="password" placeholder="Contraseña" required>
+                            <label for="password">Contraseña</label>
+                        </div>
+                        <button class="btn password-toggle" type="button" id="toggle-password">
+                            <i class="bi bi-eye-fill"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-login" id="login-btn">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    <span class="btn-text">Iniciar Sesión</span>
+                </button>
+            </form>
+            
+            <div class="text-center mt-4">
+                <small class="text-muted mb-2 d-block">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Usuario: <strong>admin</strong> | Selecciona tu sede de trabajo
+                </small>
+                <small class="text-muted">
+                    <i class="bi bi-shield-check me-1"></i>
+                    Sistema seguro protegido
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/register-sw_v2.js"></script>
+    <script>
+        // Configuración del sistema
+        const SYSTEM_CONFIG = {
+            username: 'admin',
+            password: 'DeliPayroll2025!',
+            offices: {
+                'Bissonnet': {
+                    name: 'Bissonnet',
+                    displayName: 'Administrador - Sede Bissonnet',
+                    code: 'BSN'
+                },
+                'Dallas': {
+                    name: 'Dallas', 
+                    displayName: 'Administrador - Sede Dallas',
+                    code: 'DAL'
+                },
+                'West': {
+                    name: 'West',
+                    displayName: 'Administrador - Sede West', 
+                    code: 'WST'
+                }
+            }
+        };
+
+        // Referencias a elementos
+        const loginForm = document.getElementById('login-form');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const officeSelect = document.getElementById('office');
+        const loginBtn = document.getElementById('login-btn');
+        const togglePassword = document.getElementById('toggle-password');
+        const alertContainer = document.getElementById('alert-container');
+
+        // Toggle password visibility
+        togglePassword.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            
+            const icon = this.querySelector('i');
+            icon.className = type === 'password' ? 'bi bi-eye-fill' : 'bi bi-eye-slash-fill';
+        });
+
+        // Show alert function
+        function showAlert(message, type = 'danger') {
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                    <i class="bi bi-${type === 'success' ? 'check-circle' : 'exclamation-triangle'}-fill me-2"></i>
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            alertContainer.innerHTML = alertHtml;
+            
+            // Auto dismiss after 5 seconds
+            setTimeout(() => {
+                const alert = alertContainer.querySelector('.alert');
+                if (alert) {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }
+            }, 5000);
+        }
+
+        // Handle login form submission
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            const selectedOffice = officeSelect.value;
+            
+            // Validation
+            if (!username || !password || !selectedOffice) {
+                showAlert('Por favor, complete todos los campos requeridos.');
+                return;
+            }
+            
+            // Show loading state
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = `
+                <div class="spinner-border spinner-border-sm me-2" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                Verificando...
+            `;
+            
+            // Simulate authentication delay
+            setTimeout(() => {
+                // Validate credentials
+                if (username === SYSTEM_CONFIG.username && password === SYSTEM_CONFIG.password) {
+                    const officeData = SYSTEM_CONFIG.offices[selectedOffice];
+                    
+                    // Success - store authentication data
+                    sessionStorage.setItem('delipayroll_auth', 'authenticated');
+                    sessionStorage.setItem('delipayroll_user', username);
+                    sessionStorage.setItem('delipayroll_office', officeData.name);
+                    sessionStorage.setItem('delipayroll_office_code', officeData.code);
+                    sessionStorage.setItem('delipayroll_display_name', officeData.displayName);
+                    sessionStorage.setItem('delipayroll_login_time', new Date().getTime());
+                    
+                    showAlert(`✅ Acceso autorizado - ${officeData.displayName}. Redirigiendo al sistema...`, 'success');
+                    
+                    // Redirect to main application
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 2000);
+                } else {
+                    // Failed authentication
+                    showAlert('❌ Usuario o contraseña incorrectos. Verifique sus credenciales.');
+                    
+                    // Reset form
+                    passwordInput.value = '';
+                    usernameInput.focus();
+                }
+                
+                // Reset button state
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = `
+                    <i class="bi bi-box-arrow-in-right me-2"></i>
+                    <span class="btn-text">Iniciar Sesión</span>
+                `;
+            }, 1500);
+        });
+
+        // Handle office selection change
+        officeSelect.addEventListener('change', function() {
+            const selectedOffice = this.value;
+            if (selectedOffice) {
+                // Add visual feedback for selected office
+                this.classList.add('border-success');
+                this.classList.remove('border-danger');
+            } else {
+                this.classList.remove('border-success');
+            }
+        });
+
+        // Enhanced form validation
+        usernameInput.addEventListener('input', function() {
+            if (this.value.trim() === SYSTEM_CONFIG.username) {
+                this.classList.add('border-success');
+                this.classList.remove('border-danger');
+            } else if (this.value.trim()) {
+                this.classList.add('border-danger');
+                this.classList.remove('border-success');
+            } else {
+                this.classList.remove('border-success', 'border-danger');
+            }
+        });
+
+        // Check if already authenticated
+        window.addEventListener('load', function() {
+            const isAuthenticated = sessionStorage.getItem('delipayroll_auth');
+            if (isAuthenticated === 'authenticated') {
+                window.location.href = 'index.html';
+            }
+        });
+
+        // Focus username input on load and set default value
+        window.addEventListener('load', function() {
+            usernameInput.value = 'admin';
+            officeSelect.focus();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Alt + 1, 2, 3 for quick office selection
+            if (e.altKey) {
+                switch(e.key) {
+                    case '1':
+                        officeSelect.value = 'Bissonnet';
+                        officeSelect.dispatchEvent(new Event('change'));
+                        e.preventDefault();
+                        break;
+                    case '2':
+                        officeSelect.value = 'Dallas';
+                        officeSelect.dispatchEvent(new Event('change'));
+                        e.preventDefault();
+                        break;
+                    case '3':
+                        officeSelect.value = 'West';
+                        officeSelect.dispatchEvent(new Event('change'));
+                        e.preventDefault();
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

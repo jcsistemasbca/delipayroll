@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sin Conexión - Delipayroll</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        .offline-container {
+            text-align: center;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .offline-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        p {
+            font-size: 18px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .retry-btn {
+            display: inline-block;
+            padding: 15px 40px;
+            background: #fff;
+            color: #667eea;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .retry-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .retry-btn:active {
+            transform: translateY(0);
+        }
+
+        .status {
+            margin-top: 20px;
+            font-size: 14px;
+            opacity: 0.7;
+        }
+
+        .online {
+            color: #4ade80;
+        }
+
+        .offline-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #ef4444;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: blink 1s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .features {
+            margin-top: 30px;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .features h3 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .features ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .features li {
+            padding: 8px 0;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .features li::before {
+            content: "✓ ";
+            color: #4ade80;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-container">
+        <div class="offline-icon">📡</div>
+        <h1>Sin Conexión</h1>
+        <p>No hay conexión a internet. Por favor, verifica tu conexión y vuelve a intentarlo.</p>
+        
+        <button class="retry-btn" onclick="window.location.reload()">
+            🔄 Reintentar
+        </button>
+        
+        <div class="status">
+            <span class="offline-dot"></span>
+            <span id="statusText">Desconectado</span>
+        </div>
+
+        <div class="features">
+            <h3>💡 Mientras tanto...</h3>
+            <ul>
+                <li>Esta aplicación funciona mejor con conexión</li>
+                <li>Algunos datos pueden estar disponibles en caché</li>
+                <li>La app se actualizará automáticamente al reconectar</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Verificar estado de conexión
+        function updateStatus() {
+            const statusText = document.getElementById('statusText');
+            const offlineDot = document.querySelector('.offline-dot');
+            
+            if (navigator.onLine) {
+                statusText.textContent = 'Conectado';
+                statusText.classList.add('online');
+                offlineDot.style.background = '#4ade80';
+                offlineDot.style.animation = 'none';
+                
+                // Recargar automáticamente cuando vuelve la conexión
+                setTimeout(() => {
+                    window.location.href = './index.html';
+                }, 1000);
+            } else {
+                statusText.textContent = 'Desconectado';
+                statusText.classList.remove('online');
+                offlineDot.style.background = '#ef4444';
+            }
+        }
+
+        // Escuchar cambios de conexión
+        window.addEventListener('online', updateStatus);
+        window.addEventListener('offline', updateStatus);
+
+        // Verificar estado inicial
+        updateStatus();
+
+        // Verificar periódicamente
+        setInterval(updateStatus, 3000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+    "name": "delipayroll/dashboard",
+    "description": "Plataforma para manejo de empleados.",
+    "type": "project",
+    "require": {
+        "php": "^8.2"
+    }
+}

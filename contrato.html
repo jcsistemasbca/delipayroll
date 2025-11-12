@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firma Digital - Contrato de Trabajo</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+            font-size: 13px;
+        }
+        p{
+            font-size: 13px;
+        }
+        h1{
+            font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+            color: rgb(55, 81, 128);
+            font-size: xx-large;
+        }
+        h2{
+            color: rgb(55, 81, 128);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .firma-section {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            background: #fafafa;
+        }
+        #canvas {
+            border: 1px solid #000;
+            cursor: crosshair;
+            background: white;
+            width: 100%;
+            max-width: 300px;
+            height: 150px;
+        }
+        .botones {
+            margin: 10px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .contrato {
+            
+            
+            padding-left: 80px;
+            padding-right: 80px;
+            margin: 20px 0;
+            background: white;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .firma-insertada {
+            max-width: 200px;
+            height: auto;
+            
+            margin: 10px 0;
+        }
+        .campos-contrato {
+            margin: 20px 0;
+        }
+        .campo {
+            margin: 10px 0;
+        }
+        .campo label {
+            display: inline-block;
+            width: 200px;
+            font-weight: bold;
+        }
+        .campo input {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            width: 250px;
+        }
+
+        .page-break {
+            page-break-before: always;
+            break-before: page;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px dashed #ccc;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            z-index: 2000;
+        }
+    
+    @media print {
+        .page-break {
+            page-break-before: always;
+        }
+        .no-imprimir {
+        display: none !important;
+    }
+    }
+        
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">
+        Generando PDF... Por favor espere...
+    </div>
+    <div class="container" id="contenidoPDF">
+        <img src="cab.jpg" width="100%" alt="">
+
+        <div>
+         
+            
+            <!-- Vista previa del contrato -->
+            <div id="contratoGenerado" >
+
+                <div class="contrato">
+
+                <h1 style="text-align: center;">Las Delicias Import – <br>
+                    Manual del Empleado</h1>
+
+                <h2 style="margin-top: 40px;">1. Mensaje de Bienvenida</h2>
+
+                <p style="text-align: justify;">
+                    ¡Bienvenido <span id="nombreTrabajador"></span> a Las Delicias Import! 
+
+                    Nos enorgullece ser un distribuidor líder de productos lácteos y especiales 
+                    centroamericanos de alta calidad en Estados Unidos de América. Nuestro éxito se basa 
+                    en el trabajo en equipo, la dedicación y el respeto hacia nuestros clientes y empleados
+                </p>
+
+                <p style="text-align: justify;">
+                    Este manual describe las políticas, procedimientos y beneficios de la empresa. Está 
+                    diseñado para ayudarle a entender lo que se espera de usted y lo que puede esperar de 
+                    nosotros.
+
+                </p>
+
+                <h2 style="margin-top: 40px;">2. Misión y Valores de la Empresa</h2>
+                
+                <p style="text-align: justify;">
+                    Declaración de Misión: <br><br>
+                    Brindar los auténticos sabores de Centroamérica a nuestros clientes con los más altos 
+                    estándares de calidad, servicio e integridad. <br><br>
+                    Valores Fundamentales:
+                </p>
+
+                <p>
+                    • Integridad – Actuar siempre con honestidad y ética. <br>
+                    • Calidad – Ofrecer productos que cumplan con los más altos estándares. <br>
+                    • Enfoque en el Cliente – Priorizar las necesidades y satisfacción de nuestros clientes. <br>
+                    • Trabajo en Equipo – Apoyarnos mutuamente para lograr objetivos comunes. <br>
+                    • Respeto – Tratar a colegas, clientes y socios con dignidad. <br>
+
+                </p>
+
+                </div>
+
+                <img src="pie.png" style="margin-top: -20px;" width="100%" height="240px" alt=""> <br><br><br>
+                <img src="cab.jpg" width="100%" alt="">
+
+                <div class="contrato" style="z-index: 1;">
+
+                    <h2 style="margin-top: 40px; margin-top: -30px;">3. Políticas de Empleo</h2>
+                    
+                    <p style="text-align: justify;">
+                        3.1 Igualdad de Oportunidades de Empleo<br><br>
+                        Las Delicias Import es un empleador que ofrece igualdad de oportunidades y prohíbe la 
+                        discriminación o el acoso por motivos de raza, color, religión, sexo, origen nacional, 
+                        discapacidad, edad u otra condición protegida.<br><br>
+                        3.2 Período de Prueba<br><br>
+                        Todos los nuevos empleados tendrán un período de prueba de 90 días a partir de su 
+                        primer día. Durante este período, se evaluará el desempeño, la asistencia y la idoneidad 
+                        para el puesto.<br><br>
+                        3.3 Horario Laboral y Asistencia<br><br>
+                        El horario laboral estándar se establece por departamento y puede variar. Se espera una 
+                        asistencia constante. Notifique a su supervisor lo antes posible si llegará tarde o estará 
+                        ausente.
+                    </p>
+
+                    <h2 style="margin-top: 20px;">4. Tiempo Libre Pagado (PTO) y Permisos</h2>
+                    
+                    <p style="text-align: justify;">
+                        4.1 Días por Enfermedad<br><br>
+                        Los empleados reciben dos (2) días pagados por enfermedad al año. Estos pueden usarse 
+                        por enfermedad, lesión o citas médicas.<br><br>
+                        4.2 Vacaciones<br><br>
+                        Los empleados son elegibles para una (1) semana de vacaciones pagadas después de un 
+                        (1) año completo de empleo continuo. Las vacaciones deben programarse con 
+                        anticipación y ser aprobadas por un supervisor. Las solicitudes de vacaciones o días 
+                        libres deben presentarse al menos con dos (2) semanas de anticipación.<br><br>
+                        4.3 Permiso Sin Goce de Sueldo<br><br>
+                        Se puede otorgar tiempo libre adicional sin pago a discreción 
+                        de la gerencia. Las solicitudes deben realizarse por 
+                        escrito y aprobarse con 
+                        anticipación
+                    </p>
+
+                </div>
+                <img src="pie.png" style="margin-top: -30px;" width="100%" height="200px" alt=""> <br> <br>
+                <img src="cab.jpg" width="100%" alt="">
+
+               <div class="contrato">
+                    <h2 style="margin-top: 40px;">5. Conducta en el Lugar de Trabajo</h2>
+                    
+                    <p style="text-align: justify;">
+                        5.1 Comportamiento Profesional<br><br>
+                        Tratar a todos los compañeros de trabajo, clientes y proveedores con respeto. Mantener 
+                        una apariencia profesional y seguir el código de vestimenta.<br><br>
+                        5.2 Acoso y Discriminación<br><br>
+                        El acoso de cualquier tipo está estrictamente prohibido y resultará en medidas 
+                        disciplinarias. Informe cualquier incidente de inmediato a Recursos Humanos.<br><br>
+                        5.3 Política de Sustancias<br><br>
+                        El uso, posesión o distribución de drogas ilegales o alcohol en el lugar de trabajo está 
+                        estrictamente prohibido.
+                    </p>
+
+                    <h2 style="margin-top: 40px;">6. Seguridad y Protección</h2>
+                    
+                    <p style="text-align: justify;">
+                        6.1 Seguridad en el Lugar de Trabajo<br><br>
+                        Siga todas las pautas de seguridad y utilice el equipo de protección requerido. Informe de 
+                        inmediato cualquier condición insegura.<br><br>
+                        6.2 Propiedad de la Empresa<br><br>
+                        Los empleados son responsables del uso y cuidado adecuado de la propiedad de la 
+                        empresa, incluidos vehículos, equipos y dispositivos electrónicos
+                    </p>
+                
+                </div> <br><br>
+                <img src="pie.png" style="margin-top: 0px;" width="100%" height="200px" alt=""> <br> <br> <br><br>
+                <img src="cab.jpg" width="100%" alt="">
+
+                <div class="contrato">
+                    <h2 style="margin-top: 0px;">7. Pago y Desempeño</h2>
+                    
+                    <p style="text-align: justify;">
+                        7.1 Nómina<br><br>
+                        Los empleados son pagados semanalmente según el calendario de nómina de la 
+                        empresa. Los pagos se emiten por depósito directo o cheque impreso.<br><br>
+                        7.2 Evaluaciones de Desempeño<br><br>
+                        El desempeño de los empleados se revisa periódicamente para proporcionar 
+                        retroalimentación y discutir objetivos.
+
+                    </p>
+
+                    
+
+                    <h2 style="margin-top: 40px;">8. Medidas Disciplinarias</h2>
+                    
+                    <p style="text-align: justify;">
+                        Las violaciones a las políticas de la empresa pueden resultar en advertencias verbales, 
+                        advertencias por escrito, suspensión o despido, según la gravedad.
+
+                    </p>
+
+                    <h2 style="margin-top: 40px;">9. Reconocimiento</h2>
+                    
+                    <p style="text-align: justify;">
+                        He recibido y revisado el Manual del Empleado de Las Delicias Import. Entiendo que es mi 
+                        responsabilidad leer y seguir las políticas aquí descritas.
+
+                    </p>
+
+                </div>
+                
+                <div style="margin-top: 0px;" class="contrato">
+                    <table width="100%">
+                        <tr>
+                            <td width="45%" style=" vertical-align: top;">
+                                
+                                <div id="firmaTrabajador" style="height: 80px; margin: 20px 0;"></div>
+                                <p>______________________________</p>
+                                <p>Firma del Empleado <br>
+                                   Nombre: <span id="nombreTrabajador2"></span> <br>
+                                    Fecha: <span id="ciudadFecha"></span></p>
+                            </td>
+                            <td width="10%"></td>
+                            <td width="45%" style=" vertical-align: top;">
+                                <div id="firmaRepresentante" style="height: 80px; margin: 20px 0;">
+                                    <img src="firmaempl.jpg" style="margin-top: 10px;" width="200px" alt="">
+                                </div>
+                                <p>______________________________</p>
+                                <p>Firma del Representante de la Empresa <br>
+                                   Nombre: Juan Díaz <br>
+                                    Cargo: Director General</p>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                
+
+            </div>
+        
+            <img src="pie.png" style="margin-top: -140px; z-index: -1;" width="100%" alt="">
+            
+
+            <!-- Botones de acción -->
+            
+
+        </div>
+
+        
+    </div>
+    <div class="botones">
+                
+                <button class="btn-danger no-imprimir" onclick="generatePDF()">Descargar como PDF</button>
+            </div>
+
+    <script>
+        
+
+        
+        let firmaGuardada = null;
+
+       
+       
+
+        generarContrato()
+        
+        
+
+        function insertarFirmaEnContrato() {
+           
+            let firmaTrabajador = document.getElementById('firmaTrabajador');
+            firmaTrabajador.innerHTML = '<img src="' + firmaGuardada + '" class="firma-insertada" alt="Firma del trabajador">';
+            //alert('Firma insertada en el contrato');
+            // ocultar firma-section y botones de firma
+            document.querySelector('.firma-section').style.display = 'none';
+            
+            
+        }
+
+        function generarContrato() {
+
+            // lee la variabble worker_id del get url
+            const urlParams = new URLSearchParams(window.location.search);
+            worker_id = urlParams.get('worker_id');
+
+            //busca la información del trabajador
+            fetch('https://delitrack-delipayroll.jbb2s5.easypanel.host/backend/api/get_worker.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    worker_id: worker_id
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Datos del trabajador:', data);
+                if (data.success) {
+                    datosUser = data;
+                    console.log('Datos del trabajador:', datosUser);
+
+                    let nombreEmpleador = 'Jhon Smith'; 
+                    let nombreTrabajador = datosUser ? datosUser.data.name : 'Trabajador';
+                    let oficio = datosUser ? datosUser.data.oficio : 'Oficio del Trabajador';
+                    // let salario = document.getElementById('salario').value;
+                    let fechaInicio = datosUser ? datosUser.data.finicio : 'Fecha de Ingreso';
+                    let nitTrabajador = datosUser ? datosUser.data.document : 'NIT del Trabajador';
+
+                    let firmaTrabajador = document.getElementById('firmaTrabajador');
+                    firmaTrabajador.innerHTML = '<img src="' + datosUser.data.firma + '" class="firma-insertada" alt="Firma del trabajador">';
+
+                    
+                    // Rellenar los campos del contrato
+                    document.getElementById('nombreTrabajador').textContent = nombreTrabajador;
+                    document.getElementById('nombreTrabajador2').textContent = nombreTrabajador;
+                    document.getElementById('ciudadFecha').textContent = new Date(datosUser.data.firma_fecha).toLocaleDateString();
+                    document.getElementById('contratoGenerado').style.display = 'block';
+                    
+                    // Scroll hacia el contrato generado
+                    document.getElementById('contratoGenerado').scrollIntoView({ behavior: 'smooth' });
+
+
+                } else {
+                    alert('Error al obtener los datos del trabajador');
+                }
+            });
+
+            
+        }
+
+        async function generatePDF() {
+             
+            const content = document.getElementById('contenidoPDF');
+            
+            const loading = document.getElementById('loading');
+            
+            
+            // Mostrar loading y deshabilitar botón
+             
+            loading.style.display = 'block';
+            
+            try {
+                // Crear el PDF
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                // Dimensiones de la página A4 en mm
+                const pageWidth = 210;
+                const pageHeight = 297;
+                const margin = 0;
+                const imgWidth = pageWidth - (margin * 2);
+                
+                // Encontrar todos los elementos con salto de página
+                const pageBreaks = content.querySelectorAll('.page-break');
+                const allElements = [];
+                
+                // Primer elemento: todo antes del primer page-break
+                if (pageBreaks.length > 0) {
+                    const firstPageContent = document.createElement('div');
+                    let currentElement = content.firstElementChild;
+                    
+                    while (currentElement && !currentElement.classList.contains('page-break')) {
+                        firstPageContent.appendChild(currentElement.cloneNode(true));
+                        currentElement = currentElement.nextElementSibling;
+                    }
+                    
+                    if (firstPageContent.children.length > 0) {
+                        // Aplicar estilos del contenedor padre
+                        firstPageContent.style.cssText = getComputedStyle(content).cssText;
+                        firstPageContent.style.padding = '0px';
+                        firstPageContent.style.background = 'white';
+                        allElements.push(firstPageContent);
+                    }
+                    
+                    // Agregar cada elemento page-break como página separada
+                    pageBreaks.forEach(pageBreak => {
+                        const pageContent = pageBreak.cloneNode(true);
+                        pageContent.style.cssText = getComputedStyle(content).cssText;
+                        pageContent.style.padding = '0px';
+                        pageContent.style.background = 'white';
+                        pageContent.style.marginTop = '0';
+                        pageContent.style.borderTop = 'none';
+                        allElements.push(pageContent);
+                    });
+                } else {
+                    // Si no hay saltos de página, usar todo el contenido
+                    allElements.push(content);
+                }
+                
+                // Generar cada página
+                for (let i = 0; i < allElements.length; i++) {
+                    const element = allElements[i];
+                    
+                    // Crear un contenedor temporal para renderizar
+                    const tempContainer = document.createElement('div');
+                    tempContainer.style.position = 'absolute';
+                    tempContainer.style.left = '-9999px';
+                    tempContainer.style.width = '800px';
+                    tempContainer.appendChild(element.cloneNode(true));
+                    document.body.appendChild(tempContainer);
+                    
+                    try {
+                        // Capturar la imagen de esta página
+                        const canvas = await html2canvas(tempContainer, {
+                            scale: 2,
+                            useCORS: true,
+                            allowTaint: true,
+                            backgroundColor: '#ffffff',
+                            width: 800,
+                            height: tempContainer.scrollHeight
+                        });
+                        
+                        // Calcular dimensiones
+                        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                        const imgData = canvas.toDataURL('image/png');
+                        
+                        // Agregar nueva página si no es la primera
+                        if (i > 0) {
+                            pdf.addPage();
+                        }
+                        
+                        // Si la imagen es muy alta, dividirla en múltiples páginas
+                        if (imgHeight > pageHeight - (margin * 2)) {
+                            let remainingHeight = imgHeight;
+                            let yPosition = 0;
+                            let pageCount = 0;
+                            
+                            while (remainingHeight > 0) {
+                                const pageCanvas = document.createElement('canvas');
+                                const pageContext = pageCanvas.getContext('2d');
+                                
+                                const maxPageHeight = pageHeight - (margin * 2);
+                                const sourceHeight = Math.min(
+                                    maxPageHeight * canvas.width / imgWidth,
+                                    canvas.height - yPosition
+                                );
+                                
+                                pageCanvas.width = canvas.width;
+                                pageCanvas.height = sourceHeight;
+                                
+                                pageContext.drawImage(
+                                    canvas,
+                                    0, yPosition,
+                                    canvas.width, sourceHeight,
+                                    0, 0,
+                                    canvas.width, sourceHeight
+                                );
+                                
+                                const pageImgData = pageCanvas.toDataURL('image/png');
+                                const currentPageHeight = Math.min(maxPageHeight, remainingHeight);
+                                
+                                if (pageCount > 0) {
+                                    pdf.addPage();
+                                }
+                                
+                                pdf.addImage(
+                                    pageImgData,
+                                    'PNG',
+                                    margin,
+                                    margin,
+                                    imgWidth,
+                                    currentPageHeight
+                                );
+                                
+                                yPosition += sourceHeight;
+                                remainingHeight -= currentPageHeight;
+                                pageCount++;
+                            }
+                        } else {
+                            // La imagen cabe en una página
+                            pdf.addImage(imgData, 'PNG', margin, margin, imgWidth, imgHeight);
+                        }
+                        
+                    } finally {
+                        // Limpiar el contenedor temporal
+                        document.body.removeChild(tempContainer);
+                    }
+                }
+                
+                // Descargar el PDF
+                pdf.save('documento.pdf');
+                
+            } catch (error) {
+                console.error('Error generando PDF:', error);
+                alert('Error al generar el PDF. Por favor, inténtalo de nuevo.');
+            } finally {
+                // Restaurar botón y ocultar loading
+               loading.style.display = 'none';
+            }
+        }
+        
+        // Función alternativa más efectiva para saltos de página
+        async function generatePDFWithPageBreaks() {
+            const button = document.getElementById('downloadBtn');
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('content');
+            
+            button.disabled = true;
+            button.textContent = 'Generando...';
+            loading.style.display = 'block';
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                let isFirstPage = true;
+                
+                // Dividir contenido por saltos de página
+                const sections = [];
+                const children = Array.from(content.children);
+                let currentSection = [];
+                
+                for (const child of children) {
+                    if (child.classList.contains('page-break')) {
+                        // Si hay contenido acumulado, crear una sección
+                        if (currentSection.length > 0) {
+                            sections.push([...currentSection]);
+                            currentSection = [];
+                        }
+                        // Agregar el elemento page-break como nueva sección
+                        sections.push([child]);
+                    } else {
+                        currentSection.push(child);
+                    }
+                }
+                
+                // Agregar la última sección si tiene contenido
+                if (currentSection.length > 0) {
+                    sections.push(currentSection);
+                }
+                
+                // Si no hay saltos de página, tratar todo como una sección
+                if (sections.length === 0) {
+                    sections.push(children);
+                }
+                
+                // Procesar cada sección
+                for (const section of sections) {
+                    // Crear contenedor temporal para esta sección
+                    const tempDiv = document.createElement('div');
+                    tempDiv.style.cssText = `
+                        position: absolute;
+                        left: -9999px;
+                        width: 800px;
+                        background: white;
+                        padding: 30px;
+                        font-family: Arial, sans-serif;
+                        line-height: 1.6;
+                    `;
+                    
+                    // Clonar elementos de la sección
+                    section.forEach(element => {
+                        const clone = element.cloneNode(true);
+                        // Remover clases de page-break para evitar bordes innecesarios
+                        if (clone.classList.contains('page-break')) {
+                            clone.style.marginTop = '0';
+                            clone.style.paddingTop = '0';
+                            clone.style.borderTop = 'none';
+                        }
+                        tempDiv.appendChild(clone);
+                    });
+                    
+                    document.body.appendChild(tempDiv);
+                    
+                    try {
+                        // Capturar la sección
+                        const canvas = await html2canvas(tempDiv, {
+                            scale: 2,
+                            useCORS: true,
+                            allowTaint: true,
+                            backgroundColor: '#ffffff'
+                        });
+                        
+                        // Agregar nueva página si no es la primera
+                        if (!isFirstPage) {
+                            pdf.addPage();
+                        }
+                        isFirstPage = false;
+                        
+                        // Calcular dimensiones
+                        const imgWidth = 190; // Ancho en mm para A4
+                        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                        const maxPageHeight = 277; // Altura máxima por página A4
+                        
+                        const imgData = canvas.toDataURL('image/png');
+                        
+                        // Si cabe en una página
+                        if (imgHeight <= maxPageHeight) {
+                            pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+                        } else {
+                            // Dividir en múltiples páginas si es necesario
+                            let yPosition = 0;
+                            let remainingHeight = imgHeight;
+                            let pageNumber = 0;
+                            
+                            while (remainingHeight > 0) {
+                                if (pageNumber > 0) {
+                                    pdf.addPage();
+                                }
+                                
+                                const currentPageHeight = Math.min(maxPageHeight, remainingHeight);
+                                const sourceY = (yPosition * canvas.height) / imgHeight;
+                                const sourceHeight = (currentPageHeight * canvas.height) / imgHeight;
+                                
+                                // Crear canvas para esta porción
+                                const pageCanvas = document.createElement('canvas');
+                                const ctx = pageCanvas.getContext('2d');
+                                pageCanvas.width = canvas.width;
+                                pageCanvas.height = sourceHeight;
+                                
+                                ctx.drawImage(
+                                    canvas,
+                                    0, sourceY,
+                                    canvas.width, sourceHeight,
+                                    0, 0,
+                                    canvas.width, sourceHeight
+                                );
+                                
+                                const pageImgData = pageCanvas.toDataURL('image/png');
+                                pdf.addImage(pageImgData, 'PNG', 10, 10, imgWidth, currentPageHeight);
+                                
+                                yPosition += currentPageHeight;
+                                remainingHeight -= currentPageHeight;
+                                pageNumber++;
+                            }
+                        }
+                        
+                    } finally {
+                        document.body.removeChild(tempDiv);
+                    }
+                }
+                
+                pdf.save('documento.pdf');
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al generar el PDF');
+            } finally {
+                button.disabled = false;
+                button.textContent = '📥 Descargar PDF';
+                loading.style.display = 'none';
+            }
+        }
+       
+    
+    </script>
+</body>
+</html>

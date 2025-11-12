@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cache Busting Demo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .version-info {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .method {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 4px solid #ffd700;
+        }
+        
+        .method h3 {
+            color: #ffd700;
+            margin-top: 0;
+        }
+        
+        code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #ffd700;
+        }
+        
+        .demo-button {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a5a);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(238, 90, 90, 0.4);
+        }
+        
+        .demo-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(238, 90, 90, 0.6);
+        }
+        
+        .update-indicator {
+            display: none;
+            background: rgba(76, 175, 80, 0.9);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .file-list {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 8px;
+            font-family: monospace;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Cache Busting Solutions</h1>
+        
+        <div class="version-info">
+            <h2>Versión Actual del JS</h2>
+            <div id="currentVersion">Cargando...</div>
+            <button class="demo-button" onclick="checkForUpdates()">🔄 Verificar Actualizaciones</button>
+            <div id="updateIndicator" class="update-indicator"></div>
+        </div>
+        
+        <div class="method">
+            <h3>📌 Método 1: Query String con Timestamp</h3>
+            <p>Agregar un timestamp o hash al archivo JS:</p>
+            <div class="file-list">
+                &lt;script src="app.js?v=<?php echo time(); ?>">&lt;/script&gt;<br>
+                &lt;script src="app.js?v=<?php echo filemtime('app.js'); ?>">&lt;/script&gt;
+            </div>
+        </div>
+        
+        <div class="method">
+            <h3>🔄 Método 2: Auto-reload con Service Worker</h3>
+            <p>Detecta automáticamente cambios y recarga la página:</p>
+            <button class="demo-button" onclick="registerServiceWorker()">Activar Auto-reload</button>
+        </div>
+        
+        <div class="method">
+            <h3>⚡ Método 3: Versionado Automático</h3>
+            <p>Sistema que detecta cambios en el archivo y actualiza automáticamente:</p>
+            <button class="demo-button" onclick="loadNewVersion()">Simular Nueva Versión</button>
+        </div>
+        
+        <div class="method">
+            <h3>🛠️ Headers HTTP (Recomendado)</h3>
+            <div class="file-list">
+                Cache-Control: no-cache, must-revalidate<br>
+                ETag: "version-hash"<br>
+                Last-Modified: fecha-modificacion
+            </div>
+        </div>
+    </div>
+
+    <!-- Método 1: Cache busting básico -->
+    <script>
+        // Versión simulada del archivo
+        window.APP_VERSION = '1.2.3';
+        window.LAST_UPDATE = new Date().toISOString();
+        
+        // Función para cargar script con cache busting
+        function loadScriptWithCacheBusting(src) {
+            const timestamp = new Date().getTime();
+            const script = document.createElement('script');
+            script.src = `${src}?v=${timestamp}`;
+            document.head.appendChild(script);
+        }
+        
+        // Función para verificar actualizaciones
+        async function checkForUpdates() {
+            const indicator = document.getElementById('updateIndicator');
+            indicator.style.display = 'block';
+            indicator.innerHTML = '🔍 Verificando actualizaciones...';
+            
+            // Simular verificación de versión
+            setTimeout(() => {
+                const hasUpdate = Math.random() > 0.5;
+                if (hasUpdate) {
+                    indicator.innerHTML = '✅ Nueva versión disponible - Recargando...';
+                    indicator.style.background = 'rgba(76, 175, 80, 0.9)';
+                    
+                    setTimeout(() => {
+                        // Simular recarga con nueva versión
+                        window.APP_VERSION = (parseFloat(window.APP_VERSION) + 0.1).toFixed(1);
+                        updateVersionDisplay();
+                        indicator.innerHTML = '🎉 ¡Actualizado correctamente!';
+                        
+                        setTimeout(() => {
+                            indicator.style.display = 'none';
+                        }, 2000);
+                    }, 1500);
+                } else {
+                    indicator.innerHTML = 'ℹ️ Ya tienes la versión más reciente';
+                    indicator.style.background = 'rgba(33, 150, 243, 0.9)';
+                    
+                    setTimeout(() => {
+                        indicator.style.display = 'none';
+                    }, 2000);
+                }
+            }, 1000);
+        }
+        
+        // Actualizar display de versión
+        function updateVersionDisplay() {
+            document.getElementById('currentVersion').innerHTML = 
+                `<strong>v${window.APP_VERSION}</strong><br>
+                <small>Última actualización: ${new Date().toLocaleString()}</small>`;
+        }
+        
+        // Service Worker para auto-reload
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                // Simular registro de service worker
+                const indicator = document.getElementById('updateIndicator');
+                indicator.style.display = 'block';
+                indicator.innerHTML = '🔧 Activando auto-reload...';
+                
+                setTimeout(() => {
+                    indicator.innerHTML = '✅ Auto-reload activado - La página se actualizará automáticamente cuando haya cambios';
+                    indicator.style.background = 'rgba(76, 175, 80, 0.9)';
+                    
+                    // Simular detección de cambios cada 10 segundos
+                    setInterval(() => {
+                        if (Math.random() > 0.9) { // 10% de probabilidad
+                            indicator.innerHTML = '🔄 Cambios detectados - Recargando...';
+                            setTimeout(() => {
+                                window.location.reload();
+                            }, 1000);
+                        }
+                    }, 10000);
+                }, 1500);
+            }
+        }
+        
+        // Simular carga de nueva versión
+        function loadNewVersion() {
+            const indicator = document.getElementById('updateIndicator');
+            indicator.style.display = 'block';
+            indicator.innerHTML = '📦 Cargando nueva versión...';
+            
+            setTimeout(() => {
+                window.APP_VERSION = (parseFloat(window.APP_VERSION) + 0.2).toFixed(1);
+                updateVersionDisplay();
+                indicator.innerHTML = '🚀 ¡Nueva versión cargada sin recargar la página!';
+                indicator.style.background = 'rgba(156, 39, 176, 0.9)';
+                
+                setTimeout(() => {
+                    indicator.style.display = 'none';
+                }, 3000);
+            }, 1500);
+        }
+        
+        // Método avanzado: Verificación periódica de cambios
+        function setupAutoUpdate() {
+            const originalVersion = window.APP_VERSION;
+            
+            setInterval(async () => {
+                try {
+                    // En implementación real, harías fetch a un endpoint que retorne la versión actual
+                    const response = await fetch(`version.json?t=${Date.now()}`);
+                    const data = await response.json();
+                    
+                    if (data.version !== originalVersion) {
+                        if (confirm('Nueva versión disponible. ¿Deseas actualizar?')) {
+                            window.location.reload();
+                        }
+                    }
+                } catch (error) {
+                    // Manejo silencioso del error
+                }
+            }, 30000); // Verificar cada 30 segundos
+        }
+        
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            updateVersionDisplay();
+            // setupAutoUpdate(); // Descomenta en producción
+        });
+    </script>
+</body>
+</html>

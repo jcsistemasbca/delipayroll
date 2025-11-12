@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firma Digital - Programa de Seguridad y Prevención de Accidentes </title>
+   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+            font-size: 15px;
+        }
+        p{
+            font-size: 15px;
+        }
+        li{
+            font-size: 15px;
+        }
+        
+        h1{
+            font-family:'Gill Sans', 'Gill Sans MT', Calibri, 'Trebuchet MS', sans-serif;
+            color: rgb(55, 81, 128);
+            font-size: xx-large;
+        }
+        h2{
+            color: rgb(55, 81, 128);
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .firma-section {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            background: #fafafa;
+        }
+        #canvas {
+            border: 1px solid #000;
+            cursor: crosshair;
+            background: white;
+            width: 100%;
+            max-width: 300px;
+            height: 150px;
+        }
+        .botones {
+            margin: 10px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .contrato {
+            
+            
+            padding-left: 80px;
+            padding-right: 80px;
+            margin: 20px 0;
+            background: white;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .firma-insertada {
+            max-width: 200px;
+            height: auto;
+            
+            margin: 10px 0;
+        }
+        .campos-contrato {
+            margin: 20px 0;
+        }
+        .campo {
+            margin: 10px 0;
+        }
+        .campo label {
+            display: inline-block;
+            width: 200px;
+            font-weight: bold;
+        }
+        .campo input {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            width: 250px;
+        }
+
+        .page-break {
+            page-break-before: always;
+            break-before: page;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px dashed #ccc;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            z-index: 2000;
+        }
+
+        
+    
+        @media print {
+            .page-break {
+                page-break-before: always;
+            }
+            .no-imprimir {
+            display: none !important;
+        }
+    }
+        
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">
+        Generando PDF... Por favor espere...
+    </div>
+    <div class="container" id="contenidoPDF">
+        
+        <img src="cabnew.png" width="400px" alt="">
+
+        
+        <!-- Vista previa del contrato -->
+        <div id="contratoGenerado" class="contrato" >
+
+            <h1 style="text-align: center;">Las Delicias Import, LLC <br>
+                    Programa de Seguridad y Prevención de Accidente</h1>
+
+                <h2 style="margin-top: 40px;">Propósito</h2>
+
+                <p style="text-align: justify;">
+                    El propósito de este programa es proporcionar lineamientos claros, procedimientos y responsabilidades para prevenir accidentes laborales, proteger la salud y seguridad de todos los empleados y garantizar el cumplimiento de las regulaciones federales y estatales de Texas
+                </p>
+
+                
+
+                <h2 style="margin-top: 20px;">Alcance</h2>
+                
+                <p style="text-align: justify;">
+                    Este programa aplica a todos los empleados, contratistas y visitantes en las instalaciones de Las Delicias Import, incluyendo bodegas, oficinas y operaciones de transporte.
+
+                </p>
+
+                <h2 style="margin-top: 20px;">Objetivos</h2>
+
+                <p>
+                    <ul>
+                        <li>Prevenir accidentes y lesiones mediante la identificación y eliminación de peligros en el lugar de trabajo.</li>
+                        <li>Establecer procedimientos claros para reportar todos los incidentes y cuasi accidentes.</li>
+                        <li>Promover una cultura de seguridad a través de la capacitación y la concientización continua.</li>
+                        <li>Garantizar el cumplimiento de las normas de OSHA y de los requisitos de seguridad en la distribución de alimentos.</li>
+                    </ul>
+                   
+
+                </p>
+
+                <h2 style="margin-top: 20px;">Responsabilidades</h2>
+
+                <p>
+                    <ul>
+                        <li>Gerencia: Proveer recursos, hacer cumplir las políticas de seguridad y dar el ejemplo.</li>
+                        <li>Supervisores: Monitorear el cumplimiento diario y asegurar que el personal siga las normas de seguridad.</li>
+                        <li>Empleados: Cumplir con los procedimientos establecidos, reportar condiciones inseguras y usar el equipo de protección personal (EPP).</li>
+                    </ul>
+                    
+
+                </p>
+
+                
+
+        </div>
+
+                <br>
+                <img src="pienew.png" style="margin-top: -30px;"  width="100%" height="100px" alt=""> <br> <br> <br>
+                <img src="cabnew.png" width="400px" alt="">
+
+                <div class="contrato" style="z-index: 1;">
+
+                    <h2 style="margin-top: 50px; ">Reglas de Seguridad en Bodega</h2>
+                    
+                    <p style="text-align: justify; margin-top: 30px;">
+                        <ul>
+                            <li>Usar siempre el EPP requerido (chalecos de seguridad, guantes, zapatos de seguridad).</li> 
+                            <li>Operar montacargas, gatos hidráulicos y demás equipo solo si se cuenta con capacitación y autorización.</li>
+                            <li>Mantener libres los pasillos, salidas y equipos de emergencia.</li>
+                            <li>Reportar de inmediato cualquier condición insegura al supervisor.</li>
+                            <li>Utilizar técnicas adecuadas de levantamiento para prevenir lesiones de espalda.</li>
+                        </ul>                        
+                    </p>
+
+                    <h2 style="margin-top: 50px;">Seguridad en Manejo y Transporte</h2>
+                    
+                    <p style="text-align: justify; margin-top: 30px;">
+                        <ul>
+                            <li>Realizar inspecciones previas de los vehículos antes de su uso</li>
+                            <li>Obedecer las leyes de tránsito y las políticas de conducción de la empresa.</li>
+                            <li>No usar dispositivos móviles al conducir, salvo en modo manos libres.</li>
+                            <li>Reportar inmediatamente cualquier incidente vehicular.</li>
+                            <li>Mantener el control adecuado de temperatura en los productos perecederos.</li>
+                        </ul>
+                    </p>
+
+                    <h2 style="margin-top: 50px;">Procedimientos de Emergencia</h2>
+                    
+                    <p style="text-align: justify; margin-top: 30px;">
+                        <ul>
+                            <li>En caso de lesión, llamar al 911 de inmediato si es necesario</li>
+                            <li>Notificar al supervisor y a los respondedores de primeros auxilios en el lugar.</li>
+                            <li>Evacuar la instalación de manera ordenada al activarse las alarmas de incendio.</li>
+                            <li>Seguir las rutas de evacuación publicadas y reunirse en el punto de encuentro designado.</li>
+                            <li>Los supervisores deberán contabilizar a todos los empleados durante las emergencias.</li>
+                        </ul>
+                    </p>
+                    <br><br><br><br> <br><br><br>
+
+                </div>
+                <img src="pienew.png" style="margin-top: -30px;"  width="100%" height="100px" alt=""> <br> <br> <br>
+                <img src="cabnew.png" width="400px" alt="">
+
+               <div class="contrato">
+                    <h2 style="margin-top: 20px;">Requisitos de Capacitación</h2>
+                    
+                    <p style="text-align: justify;">
+                        <ul>
+                            <li>Todos los empleados recibirán una orientación de seguridad al momento de ser contratados</li>
+                            <li>Las sesiones de repaso anuales de capacitación en seguridad son obligatorias.</li>
+                            <li>Se brindará capacitación especializada (montacargas, primeros auxilios, manejo defensivo) según sea necesario.</li>
+                            <li>Los registros de capacitación deberán documentarse y mantenerse actualizados.</li>
+                        </ul>
+                    </p>
+
+                    <table width="100%" style="margin-top: 60px;">
+                        <tr>
+                            <td width="45%" style=" vertical-align: top;">
+                                
+                                <div id="firmaTrabajador" style="height: 80px; margin: 20px 0;"></div>
+                                <p>______________________________</p>
+                                <p>Firma del Empleado <br>
+                                   Nombre: <span id="nombreTrabajador2"></span> <br>
+                                    Fecha: <span id="ciudadFecha"></span></p>
+                            </td>
+                            <td width="10%"></td>
+                            <td width="45%" style=" vertical-align: top;">
+                                <div id="firmaRepresentante" style="height: 80px; margin: 20px 0;">
+                                    <img src="firmaempl.jpg" style="margin-top: 10px;" width="200px" alt="">
+                                </div>
+                                <p>______________________________</p>
+                                <p>Firma del Representante de la Empresa <br>
+                                   Nombre: Juan Díaz <br>
+                                    Cargo: Director General</p>
+                            </td>
+                        </tr>
+                    </table>
+
+                    
+                
+                </div> 
+
+
+                 
+                
+                
+                <img src="pienew.png" style="margin-top: 250px; z-index: -1;" width="100%" height="100px" alt=""> 
+                
+            
+            
+    </div>
+
+        
+
+        <!-- Botones de acción -->
+        <div class="botones">
+            
+            <button class="btn-danger" onclick="descargarPDF()">Descargar como PDF</button>
+            
+        </div>
+
+        
+    
+
+    <script>
+        
+
+        generarContrato()
+        // Eventos touch para móviles
+        canvas.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            let rect = canvas.getBoundingClientRect();
+            let touch = e.touches[0];
+            let mouseEvent = new MouseEvent('mousedown', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        canvas.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+            let rect = canvas.getBoundingClientRect();
+            let touch = e.touches[0];
+            let mouseEvent = new MouseEvent('mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        canvas.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            let mouseEvent = new MouseEvent('mouseup', {});
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        function iniciarDibujo(e) {
+            dibujando = true;
+            let rect = canvas.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+        }
+
+        function dibujar(e) {
+            if (!dibujando) return;
+            let rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+        }
+
+        function detenerDibujo() {
+            dibujando = false;
+        }
+
+        function limpiarCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            //firmaGuardada = null;
+        }
+
+        function guardarFirma() {
+            firmaGuardada = canvas.toDataURL();
+            insertarFirmaEnContrato()
+            // alert('Firma guardada correctamente');
+        }
+
+        function insertarFirmaEnContrato() {
+            if (!firmaGuardada) {
+                alert('Primero debe dibujar y guardar su firma');
+                return;
+            }
+            
+            let firmaTrabajador = document.getElementById('firmaTrabajador');
+            firmaTrabajador.innerHTML = '<img src="' + firmaGuardada + '" class="firma-insertada" alt="Firma del trabajador">';
+            //alert('Firma insertada en el contrato');
+            // ocultar firma-section y botones de firma
+            document.querySelector('.firma-section').style.display = 'none';
+            
+            //guarda la firma en la base de datos
+            fetch('https://delitrack-delipayroll.jbb2s5.easypanel.host/backend/api/guardar_firma_prog_seg.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    worker_id: worker_id,
+                    firma: firmaGuardada
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                limpiarCanvas()
+                console.log('Respuesta del servidor:', data);
+                if (data.success) {
+                    alert('Firma guardada en el sistema correctamente');
+                } else {
+                    alert('Error al guardar la firma en el sistema', data);
+                }
+            });
+        }
+
+        function generarContrato() {
+
+            // lee la variabble worker_id del get url
+            const urlParams = new URLSearchParams(window.location.search);
+            worker_id = urlParams.get('worker_id');
+
+            //busca la información del trabajador
+            fetch('https://delitrack-delipayroll.jbb2s5.easypanel.host/backend/api/get_worker.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    worker_id: worker_id
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Datos del trabajador:', data);
+                if (data.success) {
+                    datosUser = data;
+                    console.log('Datos del trabajador:', datosUser);
+
+
+                   let nombreEmpleador = 'Jhon Smith'; 
+                    let nombreTrabajador = datosUser ? datosUser.data.name : 'Trabajador';
+                    let oficio = datosUser ? datosUser.data.oficio : 'Oficio del Trabajador';
+                    // let salario = document.getElementById('salario').value;
+                    let fechaInicio = datosUser ? datosUser.data.finicio : 'Fecha de Ingreso';
+                    let nitTrabajador = datosUser ? datosUser.data.document : 'NIT del Trabajador';
+
+                    let firmaTrabajador = document.getElementById('firmaTrabajador');
+                    firmaTrabajador.innerHTML = '<img src="' + datosUser.data.firma + '" class="firma-insertada" alt="Firma del trabajador">';
+
+                    
+                    // Rellenar los campos del contrato
+                    //document.getElementById('nombreTrabajador').textContent = nombreTrabajador;
+                    document.getElementById('nombreTrabajador2').textContent = nombreTrabajador;
+                    document.getElementById('ciudadFecha').textContent = new Date(datosUser.data.firma_fecha).toLocaleDateString();
+                    document.getElementById('contratoGenerado').style.display = 'block';
+                    
+                    // Scroll hacia el contrato generado
+                    document.getElementById('contratoGenerado').scrollIntoView({ behavior: 'smooth' });
+
+                    } else {
+                    alert('Error al obtener los datos del trabajador');
+                }
+            });
+
+        }
+
+        
+
+        async function descargarPDF() {
+             
+            const content = document.getElementById('contenidoPDF');
+
+             const loading = document.getElementById('loading');
+            
+            
+            // Mostrar loading y deshabilitar botón
+             
+            loading.style.display = 'block';
+            
+            
+            
+            try {
+                // Crear el PDF
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                // Dimensiones de la página A4 en mm
+                const pageWidth = 210;
+                const pageHeight = 297;
+                const margin = 0;
+                const imgWidth = pageWidth - (margin * 2);
+                
+                // Encontrar todos los elementos con salto de página
+                const pageBreaks = content.querySelectorAll('.page-break');
+                const allElements = [];
+                
+                // Primer elemento: todo antes del primer page-break
+                if (pageBreaks.length > 0) {
+                    const firstPageContent = document.createElement('div');
+                    let currentElement = content.firstElementChild;
+                    
+                    while (currentElement && !currentElement.classList.contains('page-break')) {
+                        firstPageContent.appendChild(currentElement.cloneNode(true));
+                        currentElement = currentElement.nextElementSibling;
+                    }
+                    
+                    if (firstPageContent.children.length > 0) {
+                        // Aplicar estilos del contenedor padre
+                        firstPageContent.style.cssText = getComputedStyle(content).cssText;
+                        firstPageContent.style.padding = '0px';
+                        firstPageContent.style.background = 'white';
+                        allElements.push(firstPageContent);
+                    }
+                    
+                    // Agregar cada elemento page-break como página separada
+                    pageBreaks.forEach(pageBreak => {
+                        const pageContent = pageBreak.cloneNode(true);
+                        pageContent.style.cssText = getComputedStyle(content).cssText;
+                        pageContent.style.padding = '0px';
+                        pageContent.style.background = 'white';
+                        pageContent.style.marginTop = '0';
+                        pageContent.style.borderTop = 'none';
+                        allElements.push(pageContent);
+                    });
+                } else {
+                    // Si no hay saltos de página, usar todo el contenido
+                    allElements.push(content);
+                }
+                
+                // Generar cada página
+                for (let i = 0; i < allElements.length; i++) {
+                    const element = allElements[i];
+                    
+                    // Crear un contenedor temporal para renderizar
+                    const tempContainer = document.createElement('div');
+                    tempContainer.style.position = 'absolute';
+                    tempContainer.style.left = '-9999px';
+                    tempContainer.style.width = '800px';
+                    tempContainer.appendChild(element.cloneNode(true));
+                    document.body.appendChild(tempContainer);
+                    
+                    try {
+                        // Capturar la imagen de esta página
+                        const canvas = await html2canvas(tempContainer, {
+                            scale: 2,
+                            useCORS: true,
+                            allowTaint: true,
+                            backgroundColor: '#ffffff',
+                            width: 800,
+                            height: tempContainer.scrollHeight
+                        });
+                        
+                        // Calcular dimensiones
+                        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                        const imgData = canvas.toDataURL('image/png');
+                        
+                        // Agregar nueva página si no es la primera
+                        if (i > 0) {
+                            pdf.addPage();
+                        }
+                        
+                        // Si la imagen es muy alta, dividirla en múltiples páginas
+                        if (imgHeight > pageHeight - (margin * 2)) {
+                            let remainingHeight = imgHeight;
+                            let yPosition = 0;
+                            let pageCount = 0;
+                            
+                            while (remainingHeight > 0) {
+                                const pageCanvas = document.createElement('canvas');
+                                const pageContext = pageCanvas.getContext('2d');
+                                
+                                const maxPageHeight = pageHeight - (margin * 2);
+                                const sourceHeight = Math.min(
+                                    maxPageHeight * canvas.width / imgWidth,
+                                    canvas.height - yPosition
+                                );
+                                
+                                pageCanvas.width = canvas.width;
+                                pageCanvas.height = sourceHeight;
+                                
+                                pageContext.drawImage(
+                                    canvas,
+                                    0, yPosition,
+                                    canvas.width, sourceHeight,
+                                    0, 0,
+                                    canvas.width, sourceHeight
+                                );
+                                
+                                const pageImgData = pageCanvas.toDataURL('image/png');
+                                const currentPageHeight = Math.min(maxPageHeight, remainingHeight);
+                                
+                                if (pageCount > 0) {
+                                    pdf.addPage();
+                                }
+                                
+                                pdf.addImage(
+                                    pageImgData,
+                                    'PNG',
+                                    margin,
+                                    margin,
+                                    imgWidth,
+                                    currentPageHeight
+                                );
+                                
+                                yPosition += sourceHeight;
+                                remainingHeight -= currentPageHeight;
+                                pageCount++;
+                            }
+                        } else {
+                            // La imagen cabe en una página
+                            pdf.addImage(imgData, 'PNG', margin, margin, imgWidth, imgHeight);
+                        }
+                        
+                    } finally {
+                        // Limpiar el contenedor temporal
+                        document.body.removeChild(tempContainer);
+                    }
+                }
+                
+                // Descargar el PDF
+                pdf.save('documento.pdf');
+                
+            } catch (error) {
+                console.error('Error generando PDF:', error);
+                alert('Error al generar el PDF. Por favor, inténtalo de nuevo.');
+            } finally {
+                // Restaurar botón y ocultar loading
+               loading.style.display = 'none';
+            }
+        }
+        
+
+
+    
+    </script>
+</body>
+</html>

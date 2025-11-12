@@ -1,0 +1,21 @@
+RewriteEngine On
+AddType application/x-httpd-php .php
+AddHandler application/x-httpd-php .php
+
+# Dashboard routes
+RewriteRule ^dashboard/?$ dashboard.php [L,QSA]
+RewriteRule ^dashboard/summary/?$ dashboard.php [L,QSA]
+RewriteRule ^dashboard/stats/?$ dashboard.php [L,QSA]
+RewriteRule ^dashboard/activity/?$ dashboard.php [L,QSA]
+
+# Workers routes
+RewriteRule ^workers/?$ workers.php [L,QSA]
+RewriteRule ^workers/([^/]+)/?$ workers.php?id=$1 [L,QSA]
+
+# Documents routes
+RewriteRule ^documents/?$ documents.php [L,QSA]
+RewriteRule ^documents/([^/]+)/?$ documents.php?id=$1 [L,QSA]
+
+# Manuals routes
+RewriteRule ^manuals/?$ manuals.php [L,QSA]
+RewriteRule ^manuals/([^/]+)/?$ manuals.php?id=$1 [L,QSA]

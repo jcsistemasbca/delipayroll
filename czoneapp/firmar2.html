@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firma Digital - Contrato de Trabajo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .firma-section {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            background: #fafafa;
+        }
+        #canvas {
+            border: 1px solid #000;
+            cursor: crosshair;
+            background: white;
+        }
+        .botones {
+            margin: 10px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .contrato {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 20px 0;
+            background: white;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .firma-insertada {
+            max-width: 200px;
+            height: auto;
+            border: 1px solid #ccc;
+            margin: 10px 0;
+        }
+        .campos-contrato {
+            margin: 20px 0;
+        }
+        .campo {
+            margin: 10px 0;
+        }
+        .campo label {
+            display: inline-block;
+            width: 200px;
+            font-weight: bold;
+        }
+        .campo input {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            width: 250px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Firma Digital - Contrato Individual de Trabajo</h1>
+        
+        <!-- Campos del contrato -->
+        <div class="campos-contrato">
+            <h3>Información del Contrato</h3>
+            <div class="campo">
+                <label>Nombre del Empleador:</label>
+                <input type="text" id="nombreEmpleador" placeholder="Ingrese nombre del empleador">
+            </div>
+            <div class="campo">
+                <label>Nombre del Trabajador:</label>
+                <input type="text" id="nombreTrabajador" placeholder="Ingrese nombre del trabajador">
+            </div>
+            <div class="campo">
+                <label>Oficio:</label>
+                <input type="text" id="oficio" placeholder="Ingrese el oficio">
+            </div>
+            <div class="campo">
+                <label>Salario:</label>
+                <input type="text" id="salario" placeholder="Ingrese el salario">
+            </div>
+            <div class="campo">
+                <label>Fecha de Inicio:</label>
+                <input type="date" id="fechaInicio">
+            </div>
+        </div>
+
+        <!-- Sección de firma -->
+        <div class="firma-section">
+            <h3>Área de Firma Digital</h3>
+            <p>Dibuje su firma en el recuadro usando el mouse o touch</p>
+            <canvas id="canvas" width="400" height="150"></canvas>
+            <div class="botones">
+                <button class="btn-secondary" onclick="limpiarCanvas()">Limpiar Firma</button>
+                <button class="btn-primary" onclick="guardarFirma()">Guardar Firma</button>
+            </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="botones">
+            <button class="btn-success" onclick="insertarFirmaEnContrato()">Insertar Firma en Contrato</button>
+            <button class="btn-primary" onclick="generarContrato()">Generar Contrato Completo</button>
+            <button class="btn-danger" onclick="descargarPDF()">Descargar como Imagen</button>
+        </div>
+
+        <!-- Vista previa del contrato -->
+        <div id="contratoGenerado" class="contrato" style="display:none;">
+            <h2 style="text-align: center;">CONTRATO INDIVIDUAL DE TRABAJO A TÉRMINO INDEFINIDO</h2>
+            
+            <div id="contenidoContrato"></div>
+            
+            <div style="margin-top: 40px;">
+                <table width="100%">
+                    <tr>
+                        <td width="45%" style="text-align: center; vertical-align: top;">
+                            <p>El empleador</p>
+                            <div id="firmaEmpleador" style="height: 80px; border-bottom: 1px solid #000; margin: 20px 0;"></div>
+                            <p>____________________________</p>
+                            <p>C.C. o NIT</p>
+                        </td>
+                        <td width="10%"></td>
+                        <td width="45%" style="text-align: center; vertical-align: top;">
+                            <p>El trabajador</p>
+                            <div id="firmaTrabajador" style="height: 80px; border-bottom: 1px solid #000; margin: 20px 0;"></div>
+                            <p>______________________________</p>
+                            <p>C.C. o NIT</p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <p><strong>Ciudad y fecha:</strong> <span id="ciudadFecha"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let canvas = document.getElementById('canvas');
+        let ctx = canvas.getContext('2d');
+        let dibujando = false;
+        let firmaGuardada = null;
+
+        // Configurar canvas para dibujo
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+
+        // Eventos del mouse
+        canvas.addEventListener('mousedown', iniciarDibujo);
+        canvas.addEventListener('mousemove', dibujar);
+        canvas.addEventListener('mouseup', detenerDibujo);
+        canvas.addEventListener('mouseout', detenerDibujo);
+
+        // Eventos touch para móviles
+        canvas.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            let rect = canvas.getBoundingClientRect();
+            let touch = e.touches[0];
+            let mouseEvent = new MouseEvent('mousedown', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        canvas.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+            let rect = canvas.getBoundingClientRect();
+            let touch = e.touches[0];
+            let mouseEvent = new MouseEvent('mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        canvas.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            let mouseEvent = new MouseEvent('mouseup', {});
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        function iniciarDibujo(e) {
+            dibujando = true;
+            let rect = canvas.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+        }
+
+        function dibujar(e) {
+            if (!dibujando) return;
+            let rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+        }
+
+        function detenerDibujo() {
+            dibujando = false;
+        }
+
+        function limpiarCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            firmaGuardada = null;
+        }
+
+        function guardarFirma() {
+            firmaGuardada = canvas.toDataURL();
+            alert('Firma guardada correctamente');
+        }
+
+        function insertarFirmaEnContrato() {
+            if (!firmaGuardada) {
+                alert('Primero debe dibujar y guardar su firma');
+                return;
+            }
+            
+            let firmaTrabajador = document.getElementById('firmaTrabajador');
+            firmaTrabajador.innerHTML = '<img src="' + firmaGuardada + '" class="firma-insertada" alt="Firma del trabajador">';
+            alert('Firma insertada en el contrato');
+        }
+
+        function generarContrato() {
+            let nombreEmpleador = document.getElementById('nombreEmpleador').value;
+            let nombreTrabajador = document.getElementById('nombreTrabajador').value;
+            let oficio = document.getElementById('oficio').value;
+            let salario = document.getElementById('salario').value;
+            let fechaInicio = document.getElementById('fechaInicio').value;
+
+            if (!nombreEmpleador || !nombreTrabajador || !oficio || !salario || !fechaInicio) {
+                alert('Por favor complete todos los campos');
+                return;
+            }
+
+            let contenido = `
+                <p><strong>NOMBRE DEL EMPLEADOR:</strong> ${nombreEmpleador}</p>
+                <p><strong>NOMBRE DEL TRABAJADOR:</strong> ${nombreTrabajador}</p>
+                <p><strong>OFICIO QUE DESEMPEÑARÁ:</strong> ${oficio}</p>
+                <p><strong>SALARIO:</strong> ${salario}</p>
+                <p><strong>FECHA DE INICIACIÓN DE LABORES:</strong> ${fechaInicio}</p>
+                <br>
+                <p>Entre el <strong>EMPLEADOR</strong> y el <strong>TRABAJADOR</strong>, de las condiciones ya dichas, se ha celebrado el presente contrato individual de trabajo, regido por las siguientes cláusulas:</p>
+                
+                <p><strong>PRIMERA:</strong> EL EMPLEADOR contrata los servicios personales del TRABAJADOR y éste se obliga a poner al servicio del EMPLEADOR toda su capacidad normal de trabajo, en forma exclusiva en el desempeño de las funciones propias del oficio mencionado.</p>
+                
+                <p><strong>SEGUNDA:</strong> Las partes declaran que en el presente contrato se entienden incorporadas las disposiciones legales que regulan las relaciones entre la empresa y sus trabajadores.</p>
+                
+                <p><strong>TERCERA:</strong> El trabajador se compromete a observar rigurosamente las normas de la empresa, guardar absoluta reserva de la información confidencial y cumplir estrictamente las instrucciones dadas.</p>
+                
+                <p><strong>CUARTA:</strong> EL EMPLEADOR pagará al TRABAJADOR el salario indicado, pagadero según se ha convenido.</p>
+                
+                <p><strong>SÉPTIMA:</strong> Los primeros dos (2) meses del presente contrato se consideran como período de prueba.</p>
+            `;
+
+            document.getElementById('contenidoContrato').innerHTML = contenido;
+            document.getElementById('ciudadFecha').textContent = new Date().toLocaleDateString();
+            document.getElementById('contratoGenerado').style.display = 'block';
+            
+            // Scroll hacia el contrato generado
+            document.getElementById('contratoGenerado').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function descargarPDF() {
+            let contrato = document.getElementById('contratoGenerado');
+            if (contrato.style.display === 'none') {
+                alert('Primero genere el contrato completo');
+                return;
+            }
+
+            // Crear un canvas más grande para capturar todo el contrato
+            let canvas2 = document.createElement('canvas');
+            let ctx2 = canvas2.getContext('2d');
+            
+            // Configurar el canvas para una mejor calidad
+            canvas2.width = 800;
+            canvas2.height = 1200;
+            ctx2.fillStyle = 'white';
+            ctx2.fillRect(0, 0, canvas2.width, canvas2.height);
+            
+            // Esto es una implementación simple - para una mejor solución se recomendaría usar html2canvas
+            let link = document.createElement('a');
+            link.download = 'contrato_firmado.png';
+            link.href = canvas2.toDataURL();
+            link.click();
+            
+            alert('Nota: Esta es una descarga básica. Para mejor calidad, considere imprimir la página o usar herramientas especializadas de PDF.');
+        }
+    </script>
+</body>
+</html>

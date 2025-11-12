@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firma Digital - Contrato de Trabajo</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .firma-section {
+            border: 2px dashed #ccc;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            background: #fafafa;
+        }
+        #canvas {
+            border: 1px solid #000;
+            cursor: crosshair;
+            background: white;
+            width: 100%;
+            max-width: 300px;
+            height: 150px;
+        }
+        .botones {
+            margin: 10px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .contrato {
+            border: 1px solid #ddd;
+            padding: 20px;
+            margin: 20px 0;
+            background: white;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .firma-insertada {
+            max-width: 200px;
+            height: auto;
+            
+            margin: 10px 0;
+        }
+        .campos-contrato {
+            margin: 20px 0;
+        }
+        .campo {
+            margin: 10px 0;
+        }
+        .campo label {
+            display: inline-block;
+            width: 200px;
+            font-weight: bold;
+        }
+        .campo input {
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            width: 250px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+         
+        
+        <!-- Vista previa del contrato -->
+        <div id="contratoGenerado" class="contrato" style="display:none;">
+            <h2 style="text-align: center;">CONTRATO INDIVIDUAL DE TRABAJO A TÉRMINO INDEFINIDO</h2>
+            
+            <div id="contenidoContrato"></div>
+            
+            <div style="margin-top: 40px;">
+                <table width="100%">
+                    <tr>
+                        <td width="45%" style="text-align: center; vertical-align: top;">
+                            <p>El empleador</p>
+                            <div id="firmaEmpleador" style="height: 80px;  margin: 20px 0;">
+                                <img src="firmaempl.png" class="firma-insertada" alt="Firma del trabajador">
+                            </div>
+                            <p>____________________________</p>
+                            <p>C.C. o NIT 00000000000000000000</p>
+                        </td>
+                        <td width="10%"></td>
+                        <td width="45%" style="text-align: center; vertical-align: top;">
+                            <p>El trabajador</p>
+                            <div id="firmaTrabajador" style="height: 80px;  margin: 20px 0;"></div>
+                            <p>______________________________</p>
+                            <p>C.C. o NIT <span id="nitTrabajador"></span></p>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <p><strong>Ciudad y fecha:</strong> <span id="ciudadFecha"></span></p>
+            </div>
+        </div>
+
+        <!-- Sección de firma -->
+        <div class="firma-section">
+            <h3>Área de Firma Digital</h3>
+            <p>Dibuje su firma en el recuadro usando el mouse o touch</p>
+            <canvas id="canvas" ></canvas>
+            <div class="botones">
+                <button class="btn-secondary" onclick="limpiarCanvas()">Limpiar Firma</button>
+                <button class="btn-primary" onclick="guardarFirma()">Guardar Firma</button>
+            </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="botones">
+            
+            <button class="btn-danger" onclick="descargarPDF()">Descargar como PDF</button>
+        </div>
+
+        
+    </div>
+
+    <script>
+        let canvas = document.getElementById('canvas');
+
+        let ctx = canvas.getContext('2d');
+        let dibujando = false;
+        let firmaGuardada = null;
+
+        
+        // Configurar canvas para dibujo
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+
+        // Eventos del mouse
+        canvas.addEventListener('mousedown', iniciarDibujo);
+        canvas.addEventListener('mousemove', dibujar);
+        canvas.addEventListener('mouseup', detenerDibujo);
+        canvas.addEventListener('mouseout', detenerDibujo);
+
+        generarContrato()
+        // Eventos touch para móviles
+        canvas.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            let rect = canvas.getBoundingClientRect();
+            let touch = e.touches[0];
+            let mouseEvent = new MouseEvent('mousedown', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        canvas.addEventListener('touchmove', function(e) {
+            e.preventDefault();
+            let rect = canvas.getBoundingClientRect();
+            let touch = e.touches[0];
+            let mouseEvent = new MouseEvent('mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        canvas.addEventListener('touchend', function(e) {
+            e.preventDefault();
+            let mouseEvent = new MouseEvent('mouseup', {});
+            canvas.dispatchEvent(mouseEvent);
+        });
+
+        function iniciarDibujo(e) {
+            dibujando = true;
+            let rect = canvas.getBoundingClientRect();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+        }
+
+        function dibujar(e) {
+            if (!dibujando) return;
+            let rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+        }
+
+        function detenerDibujo() {
+            dibujando = false;
+        }
+
+        function limpiarCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            //firmaGuardada = null;
+        }
+
+        function guardarFirma() {
+            firmaGuardada = canvas.toDataURL();
+            insertarFirmaEnContrato()
+            // alert('Firma guardada correctamente');
+        }
+
+        function insertarFirmaEnContrato() {
+            if (!firmaGuardada) {
+                alert('Primero debe dibujar y guardar su firma');
+                return;
+            }
+            
+            let firmaTrabajador = document.getElementById('firmaTrabajador');
+            firmaTrabajador.innerHTML = '<img src="' + firmaGuardada + '" class="firma-insertada" alt="Firma del trabajador">';
+            //alert('Firma insertada en el contrato');
+            // ocultar firma-section y botones de firma
+            document.querySelector('.firma-section').style.display = 'none';
+            
+            //guarda la firma en la base de datos
+            fetch('https://delitrack-delipayroll.jbb2s5.easypanel.host/backend/api/guardar_firma.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    worker_id: worker_id,
+                    firma: firmaGuardada
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                limpiarCanvas()
+                console.log('Respuesta del servidor:', data);
+                if (data.success) {
+                    alert('Firma guardada en el sistema correctamente');
+                } else {
+                    alert('Error al guardar la firma en el sistema', data);
+                }
+            });
+        }
+
+        function generarContrato() {
+
+            // lee la variabble worker_id del get url
+            const urlParams = new URLSearchParams(window.location.search);
+            worker_id = urlParams.get('worker_id');
+
+            //busca la información del trabajador
+            fetch('https://delitrack-delipayroll.jbb2s5.easypanel.host/backend/api/get_worker.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    worker_id: worker_id
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Datos del trabajador:', data);
+                if (data.success) {
+                    datosUser = data;
+                    console.log('Datos del trabajador:', datosUser);
+
+
+                    let nombreEmpleador = 'Jhon Smith'; 
+                    let nombreTrabajador = datosUser ? datosUser.data.name : 'Trabajador';
+                    let oficio = datosUser ? datosUser.data.oficio : 'Oficio del Trabajador';
+                    // let salario = document.getElementById('salario').value;
+                    let fechaInicio = datosUser ? datosUser.data.finicio : 'Fecha de Ingreso';
+                    let nitTrabajador = datosUser ? datosUser.data.document : 'NIT del Trabajador';
+
+                    
+
+                    let contenido = `
+                        <p><strong>NOMBRE DEL EMPLEADOR:</strong> ${nombreEmpleador}</p>
+                        <p><strong>NOMBRE DEL TRABAJADOR:</strong> ${nombreTrabajador}</p>
+                        <p><strong>OFICIO QUE DESEMPEÑARÁ:</strong> ${oficio}</p>
+                        
+                        <p><strong>FECHA DE INICIACIÓN DE LABORES:</strong> ${fechaInicio}</p>
+                        <br>
+                        <p>Entre el <strong>EMPLEADOR</strong> y el <strong>TRABAJADOR</strong>, de las condiciones ya dichas, se ha celebrado el presente contrato individual de trabajo, regido por las siguientes cláusulas:</p>
+                        
+                        <p><strong>PRIMERA:</strong> EL EMPLEADOR contrata los servicios personales del TRABAJADOR y éste se obliga a poner al servicio del EMPLEADOR toda su capacidad normal de trabajo, en forma exclusiva en el desempeño de las funciones propias del oficio mencionado.</p>
+                        
+                        <p><strong>SEGUNDA:</strong> Las partes declaran que en el presente contrato se entienden incorporadas las disposiciones legales que regulan las relaciones entre la empresa y sus trabajadores.</p>
+                        
+                        <p><strong>TERCERA:</strong> El trabajador se compromete a observar rigurosamente las normas de la empresa, guardar absoluta reserva de la información confidencial y cumplir estrictamente las instrucciones dadas.</p>
+                        
+                        <p><strong>CUARTA:</strong> EL EMPLEADOR pagará al TRABAJADOR el salario indicado, pagadero según se ha convenido.</p>
+                        
+                        <p><strong>SÉPTIMA:</strong> Los primeros dos (2) meses del presente contrato se consideran como período de prueba.</p>
+                    `;
+
+                    document.getElementById('contenidoContrato').innerHTML = contenido;
+                    document.getElementById('nitTrabajador').innerHTML = nitTrabajador;
+                    document.getElementById('ciudadFecha').textContent = new Date().toLocaleDateString();
+                    document.getElementById('contratoGenerado').style.display = 'block';
+                    
+                    // Scroll hacia el contrato generado
+                    document.getElementById('contratoGenerado').scrollIntoView({ behavior: 'smooth' });
+
+                    } else {
+                    alert('Error al obtener los datos del trabajador');
+                }
+            });
+
+        }
+
+        function descargarPDF() {
+            let contrato = document.getElementById('contratoGenerado');
+            if (contrato.style.display === 'none') {
+                alert('Primero genere el contrato completo');
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            
+            // Configuración del PDF
+            const pageWidth = 210; // A4 width in mm
+            const pageHeight = 297; // A4 height in mm
+            const margin = 20;
+            const lineHeight = 6;
+            let yPosition = margin;
+
+            // Título
+            pdf.setFontSize(16);
+            pdf.setFont('helvetica', 'bold');
+            const titulo = 'CONTRATO INDIVIDUAL DE TRABAJO A TÉRMINO INDEFINIDO';
+            pdf.text(titulo, pageWidth / 2, yPosition, { align: 'center' });
+            yPosition += lineHeight * 2;
+
+            // Información básica
+            pdf.setFontSize(11);
+            pdf.setFont('helvetica', 'normal');
+            
+            const nombreEmpleador = 'Jhon Smith'; 
+            const nombreTrabajador =  datosUser ? datosUser.data.name : 'Trabajador';
+            let nitTrabajador = datosUser ? datosUser.data.document : 'NIT del Trabajador';
+            const oficio = datosUser ? datosUser.data.oficio : 'Oficio del Trabajador';
+            const fechaInicio = datosUser ? datosUser.data.finicio : 'Fecha de Ingreso';
+            const firmaEmpleador = 'data:image/png;base64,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'
+
+
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('NOMBRE DEL EMPLEADOR: ', margin, yPosition);
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(nombreEmpleador, margin + 80, yPosition);
+            yPosition += lineHeight;
+
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('NOMBRE DEL TRABAJADOR: ', margin, yPosition);
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(nombreTrabajador, margin + 80, yPosition);
+            yPosition += lineHeight;
+
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('OFICIO: ', margin, yPosition);
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(oficio, margin + 80, yPosition);
+            yPosition += lineHeight;
+
+            pdf.setFont('helvetica', 'bold');
+            pdf.text('FECHA DE INICIO: ', margin, yPosition);
+            pdf.setFont('helvetica', 'normal');
+            pdf.text(fechaInicio, margin + 80, yPosition);
+            yPosition += lineHeight * 2;
+
+            // Contenido del contrato
+            pdf.setFontSize(10);
+            const textoContrato = [
+                'Entre el EMPLEADOR y el TRABAJADOR, de las condiciones ya dichas, se ha celebrado',
+                'el presente contrato individual de trabajo, regido por las siguientes cláusulas:',
+                '',
+                'PRIMERA: EL EMPLEADOR contrata los servicios personales del TRABAJADOR y éste',
+                'se obliga a poner al servicio del EMPLEADOR toda su capacidad normal de trabajo,',
+                'en forma exclusiva en el desempeño de las funciones propias del oficio mencionado.',
+                '',
+                'SEGUNDA: Las partes declaran que en el presente contrato se entienden incorporadas',
+                'las disposiciones legales que regulan las relaciones entre la empresa y sus trabajadores.',
+                '',
+                'TERCERA: El trabajador se compromete a observar rigurosamente las normas de la',
+                'empresa, guardar absoluta reserva de la información confidencial y cumplir',
+                'estrictamente las instrucciones dadas.',
+                '',
+                'CUARTA: EL EMPLEADOR pagará al TRABAJADOR el salario indicado, pagadero según',
+                'se ha convenido.',
+                '',
+                'QUINTA: Todo trabajo suplementario o en horas extras se remunerará conforme a la ley.',
+                'Para el reconocimiento y pago del trabajo suplementario, EL EMPLEADOR debe',
+                'autorizarlo previamente por escrito.',
+                '',
+                'SEXTA: EL TRABAJADOR se obliga a laborar la jornada ordinaria en los turnos y',
+                'dentro de las horas señalados por EL EMPLEADOR.',
+                '',
+                'SÉPTIMA: Los primeros dos (2) meses del presente contrato se consideran como',
+                'período de prueba y cualquiera de las partes podrá terminar el contrato',
+                'unilateralmente durante dicho período.',
+                '',
+                'OCTAVA: Son justas causas para dar por terminado unilateralmente este contrato',
+                'las enumeradas en el artículo 7º del Decreto 2351 de 1965.'
+            ];
+
+            textoContrato.forEach(linea => {
+                if (yPosition > pageHeight - 40) {
+                    pdf.addPage();
+                    yPosition = margin;
+                }
+                pdf.text(linea, margin, yPosition);
+                yPosition += lineHeight;
+            });
+
+            // Agregar espacio para firmas
+            yPosition += lineHeight * 3;
+            if (yPosition > pageHeight - 80) {
+                pdf.addPage();
+                yPosition = margin;
+            }
+
+            // Sección de firmas
+            pdf.setFontSize(11);
+            pdf.setFont('helvetica', 'bold');
+            
+            // Empleador
+            pdf.text('El empleador', margin + 20, yPosition);
+            pdf.text('El trabajador', margin + 120, yPosition);
+            yPosition += lineHeight;
+
+            // Insertar firma si existe
+            if (firmaGuardada) {
+                try {
+                    pdf.addImage(firmaGuardada, 'PNG', margin + 100, yPosition, 40, 20);
+                    pdf.addImage(firmaEmpleador, 'PNG', margin + 10, yPosition, 40, 20);
+                } catch (e) {
+                    console.log('No se pudo insertar la firma:', e);
+                }
+            }
+            
+            yPosition += 25;
+            
+            // Líneas para firmas
+            pdf.line(margin, yPosition, margin + 60, yPosition);
+            pdf.line(margin + 100, yPosition, margin + 160, yPosition);
+            yPosition += lineHeight;
+            
+            pdf.setFontSize(9);
+            pdf.text('C.C. o NIT 000000000', margin + 20, yPosition);
+            pdf.text('C.C. o NIT '+nitTrabajador, margin + 120, yPosition);
+            yPosition += lineHeight * 2;
+
+            // Fecha
+            const fechaActual = new Date().toLocaleDateString('es-ES');
+            pdf.text('Ciudad y fecha: ' + fechaActual, margin, yPosition);
+
+            // Descargar el PDF
+            pdf.save('contrato_trabajo_firmado.pdf');
+            
+        }
+    </script>
+</body>
+</html>

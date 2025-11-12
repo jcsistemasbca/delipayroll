@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generar PDF desde DIV</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        
+        #contenido {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        .seccion {
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+        }
+        
+        .salto-pagina {
+            page-break-before: always;
+            break-before: page;
+        }
+        
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px;
+        }
+        
+        button:hover {
+            background-color: #0056b3;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        
+        h2 {
+            color: #666;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Ejemplo de Generación de PDF</h1>
+    
+    <button onclick="descargarPDF()">📄 Descargar PDF</button>
+    <button onclick="descargarPDFConSaltos()">📄 Descargar PDF con Saltos</button>
+    
+    <div id="contenido">
+        <div class="seccion">
+            <h2>Sección 1: Introducción</h2>
+            <p>Este es el contenido de la primera sección. Aquí puedes incluir texto, imágenes y otros elementos HTML que serán convertidos a PDF.</p>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        </div>
+        
+        <div class="seccion">
+            <h2>Sección 2: Desarrollo</h2>
+            <p>Esta es la segunda sección del documento. El contenido aquí también será incluido en el PDF generado.</p>
+            <ul>
+                <li>Elemento de lista 1</li>
+                <li>Elemento de lista 2</li>
+                <li>Elemento de lista 3</li>
+            </ul>
+        </div>
+        
+        <div class="seccion salto-pagina">
+            <h2>Sección 3: Nueva Página</h2>
+            <p>Esta sección comenzará en una nueva página del PDF gracias a la clase 'salto-pagina'.</p>
+            <p>Puedes usar esta técnica para controlar exactamente dónde quieres que ocurran los saltos de página.</p>
+        </div>
+        
+        <div class="seccion">
+            <h2>Sección 4: Conclusión</h2>
+            <p>Esta es la sección final del documento. Demuestra cómo múltiples secciones pueden ser convertidas a PDF de manera efectiva.</p>
+        </div>
+    </div>
+
+    <script>
+        // Función simple para descargar PDF
+        function descargarPDF() {
+            const elemento = document.getElementById('contenido');
+            
+            html2canvas(elemento, {
+                scale: 2, // Mejor calidad
+                useCORS: true,
+                allowTaint: true
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                const imgWidth = 210; // Ancho A4 en mm
+                const pageHeight = 295; // Alto A4 en mm
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+
+                // Primera página
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+
+                // Páginas adicionales si es necesario
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+
+                pdf.save('documento.pdf');
+            });
+        }
+
+        // Función para PDF con saltos de página controlados
+        function descargarPDFConSaltos() {
+            const elemento = document.getElementById('contenido');
+            const secciones = elemento.querySelectorAll('.seccion');
+            
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF('p', 'mm', 'a4');
+            
+            let promesas = [];
+            
+            // Procesar cada sección individualmente
+            secciones.forEach((seccion, index) => {
+                const promesa = html2canvas(seccion, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true
+                }).then(canvas => {
+                    return {
+                        canvas: canvas,
+                        index: index,
+                        tieneSelto: seccion.classList.contains('salto-pagina')
+                    };
+                });
+                promesas.push(promesa);
+            });
+            
+            Promise.all(promesas).then(resultados => {
+                let paginaActual = 1;
+                
+                resultados.forEach((resultado, index) => {
+                    const canvas = resultado.canvas;
+                    const imgData = canvas.toDataURL('image/png');
+                    const imgWidth = 190; // Ancho con margen
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                    
+                    // Si no es la primera sección y tiene salto de página, crear nueva página
+                    if (index > 0 && resultado.tieneSelto) {
+                        pdf.addPage();
+                        paginaActual++;
+                    } else if (index > 0) {
+                        // Verificar si cabe en la página actual, si no crear nueva
+                        const posicionY = pdf.internal.pageSize.height - 50; // Margen inferior
+                        if (imgHeight > posicionY) {
+                            pdf.addPage();
+                            paginaActual++;
+                        }
+                    }
+                    
+                    // Agregar la imagen con margen
+                    pdf.addImage(imgData, 'PNG', 10, index === 0 ? 10 : 20, imgWidth, imgHeight);
+                });
+                
+                pdf.save('documento-con-saltos.pdf');
+            });
+        }
+
+        // Alternativa más simple usando solo texto (sin imágenes)
+        function descargarPDFTexto() {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF();
+            
+            // Obtener el texto del contenido
+            const elemento = document.getElementById('contenido');
+            const texto = elemento.innerText;
+            
+            // Dividir el texto y agregarlo al PDF
+            const lineas = pdf.splitTextToSize(texto, 180);
+            pdf.text(lineas, 10, 10);
+            
+            pdf.save('documento-texto.pdf');
+        }
+    </script>
+</body>
+</html>

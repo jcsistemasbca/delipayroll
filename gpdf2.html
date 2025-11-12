@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de PDF desde HTML</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        #content {
+            background: white;
+            padding: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            line-height: 1.6;
+        }
+        
+        .page-break {
+            page-break-before: always;
+            break-before: page;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px dashed #ccc;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+        
+        h2 {
+            color: #34495e;
+            margin-top: 30px;
+        }
+        
+        .highlight {
+            background-color: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+        }
+        
+        .info-box {
+            background-color: #d1ecf1;
+            padding: 15px;
+            border: 1px solid #bee5eb;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        #downloadBtn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        
+        #downloadBtn:hover {
+            background: #2980b9;
+        }
+        
+        #downloadBtn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+            z-index: 2000;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <button id="downloadBtn" onclick="generatePDF()">📥 Descargar PDF</button>
+    
+    <div class="loading" id="loading">
+        Generando PDF... Por favor espere...
+    </div>
+    
+    <div id="content">
+        <div class="section">
+            <h1>Documento de Ejemplo para PDF</h1>
+            <p>Este es un ejemplo de contenido HTML que se convertirá a PDF. El documento incluye diferentes elementos como títulos, párrafos, tablas y saltos de página.</p>
+            
+            <div class="highlight">
+                <strong>Importante:</strong> Este contenido se encuentra en la primera página del documento.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Información General</h2>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.</p>
+            
+            <div class="info-box">
+                <strong>Nota:</strong> Este es un cuadro informativo que también será incluido en el PDF.
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Tabla de Datos</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Elemento</th>
+                        <th>Descripción</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Item 1</td>
+                        <td>Descripción del primer item</td>
+                        <td>$100</td>
+                    </tr>
+                    <tr>
+                        <td>Item 2</td>
+                        <td>Descripción del segundo item</td>
+                        <td>$200</td>
+                    </tr>
+                    <tr>
+                        <td>Item 3</td>
+                        <td>Descripción del tercer item</td>
+                        <td>$300</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- SALTO DE PÁGINA -->
+        <div class="page-break">
+            <h1>Segunda Página del Documento</h1>
+            <p>Este contenido aparecerá en una nueva página del PDF debido al salto de página definido arriba.</p>
+            
+            <div class="section">
+                <h2>Más Contenido</h2>
+                <p>Aquí puedes agregar más contenido que aparecerá en la segunda página. El salto de página se maneja automáticamente.</p>
+                
+                <ul>
+                    <li>Elemento de lista 1</li>
+                    <li>Elemento de lista 2</li>
+                    <li>Elemento de lista 3</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- OTRO SALTO DE PÁGINA -->
+        <div class="page-break">
+            <h1>Tercera Página</h1>
+            <div class="section">
+                <h2>Conclusiones</h2>
+                <p>Esta es la tercera página del documento. Puedes agregar tantos saltos de página como necesites usando la clase "page-break".</p>
+                
+                <div class="highlight">
+                    <strong>Tip:</strong> Para crear un salto de página, simplemente agrega la clase "page-break" a cualquier div.
+                </div>
+                
+                <p>El PDF mantendrá todos los estilos CSS y la estructura del HTML original.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function generatePDF() {
+            const button = document.getElementById('downloadBtn');
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('content');
+            
+            // Mostrar loading y deshabilitar botón
+            button.disabled = true;
+            button.textContent = 'Generando...';
+            loading.style.display = 'block';
+            
+            try {
+                // Crear el PDF
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                // Dimensiones de la página A4 en mm
+                const pageWidth = 210;
+                const pageHeight = 297;
+                const margin = 10;
+                const imgWidth = pageWidth - (margin * 2);
+                
+                // Encontrar todos los elementos con salto de página
+                const pageBreaks = content.querySelectorAll('.page-break');
+                const allElements = [];
+                
+                // Primer elemento: todo antes del primer page-break
+                if (pageBreaks.length > 0) {
+                    const firstPageContent = document.createElement('div');
+                    let currentElement = content.firstElementChild;
+                    
+                    while (currentElement && !currentElement.classList.contains('page-break')) {
+                        firstPageContent.appendChild(currentElement.cloneNode(true));
+                        currentElement = currentElement.nextElementSibling;
+                    }
+                    
+                    if (firstPageContent.children.length > 0) {
+                        // Aplicar estilos del contenedor padre
+                        firstPageContent.style.cssText = getComputedStyle(content).cssText;
+                        firstPageContent.style.padding = '30px';
+                        firstPageContent.style.background = 'white';
+                        allElements.push(firstPageContent);
+                    }
+                    
+                    // Agregar cada elemento page-break como página separada
+                    pageBreaks.forEach(pageBreak => {
+                        const pageContent = pageBreak.cloneNode(true);
+                        pageContent.style.cssText = getComputedStyle(content).cssText;
+                        pageContent.style.padding = '30px';
+                        pageContent.style.background = 'white';
+                        pageContent.style.marginTop = '0';
+                        pageContent.style.borderTop = 'none';
+                        allElements.push(pageContent);
+                    });
+                } else {
+                    // Si no hay saltos de página, usar todo el contenido
+                    allElements.push(content);
+                }
+                
+                // Generar cada página
+                for (let i = 0; i < allElements.length; i++) {
+                    const element = allElements[i];
+                    
+                    // Crear un contenedor temporal para renderizar
+                    const tempContainer = document.createElement('div');
+                    tempContainer.style.position = 'absolute';
+                    tempContainer.style.left = '-9999px';
+                    tempContainer.style.width = '800px';
+                    tempContainer.appendChild(element.cloneNode(true));
+                    document.body.appendChild(tempContainer);
+                    
+                    try {
+                        // Capturar la imagen de esta página
+                        const canvas = await html2canvas(tempContainer, {
+                            scale: 2,
+                            useCORS: true,
+                            allowTaint: true,
+                            backgroundColor: '#ffffff',
+                            width: 800,
+                            height: tempContainer.scrollHeight
+                        });
+                        
+                        // Calcular dimensiones
+                        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                        const imgData = canvas.toDataURL('image/png');
+                        
+                        // Agregar nueva página si no es la primera
+                        if (i > 0) {
+                            pdf.addPage();
+                        }
+                        
+                        // Si la imagen es muy alta, dividirla en múltiples páginas
+                        if (imgHeight > pageHeight - (margin * 2)) {
+                            let remainingHeight = imgHeight;
+                            let yPosition = 0;
+                            let pageCount = 0;
+                            
+                            while (remainingHeight > 0) {
+                                const pageCanvas = document.createElement('canvas');
+                                const pageContext = pageCanvas.getContext('2d');
+                                
+                                const maxPageHeight = pageHeight - (margin * 2);
+                                const sourceHeight = Math.min(
+                                    maxPageHeight * canvas.width / imgWidth,
+                                    canvas.height - yPosition
+                                );
+                                
+                                pageCanvas.width = canvas.width;
+                                pageCanvas.height = sourceHeight;
+                                
+                                pageContext.drawImage(
+                                    canvas,
+                                    0, yPosition,
+                                    canvas.width, sourceHeight,
+                                    0, 0,
+                                    canvas.width, sourceHeight
+                                );
+                                
+                                const pageImgData = pageCanvas.toDataURL('image/png');
+                                const currentPageHeight = Math.min(maxPageHeight, remainingHeight);
+                                
+                                if (pageCount > 0) {
+                                    pdf.addPage();
+                                }
+                                
+                                pdf.addImage(
+                                    pageImgData,
+                                    'PNG',
+                                    margin,
+                                    margin,
+                                    imgWidth,
+                                    currentPageHeight
+                                );
+                                
+                                yPosition += sourceHeight;
+                                remainingHeight -= currentPageHeight;
+                                pageCount++;
+                            }
+                        } else {
+                            // La imagen cabe en una página
+                            pdf.addImage(imgData, 'PNG', margin, margin, imgWidth, imgHeight);
+                        }
+                        
+                    } finally {
+                        // Limpiar el contenedor temporal
+                        document.body.removeChild(tempContainer);
+                    }
+                }
+                
+                // Descargar el PDF
+                pdf.save('documento.pdf');
+                
+            } catch (error) {
+                console.error('Error generando PDF:', error);
+                alert('Error al generar el PDF. Por favor, inténtalo de nuevo.');
+            } finally {
+                // Restaurar botón y ocultar loading
+                button.disabled = false;
+                button.textContent = '📥 Descargar PDF';
+                loading.style.display = 'none';
+            }
+        }
+        
+        // Función alternativa más efectiva para saltos de página
+        async function generatePDFWithPageBreaks() {
+            const button = document.getElementById('downloadBtn');
+            const loading = document.getElementById('loading');
+            const content = document.getElementById('content');
+            
+            button.disabled = true;
+            button.textContent = 'Generando...';
+            loading.style.display = 'block';
+            
+            try {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                let isFirstPage = true;
+                
+                // Dividir contenido por saltos de página
+                const sections = [];
+                const children = Array.from(content.children);
+                let currentSection = [];
+                
+                for (const child of children) {
+                    if (child.classList.contains('page-break')) {
+                        // Si hay contenido acumulado, crear una sección
+                        if (currentSection.length > 0) {
+                            sections.push([...currentSection]);
+                            currentSection = [];
+                        }
+                        // Agregar el elemento page-break como nueva sección
+                        sections.push([child]);
+                    } else {
+                        currentSection.push(child);
+                    }
+                }
+                
+                // Agregar la última sección si tiene contenido
+                if (currentSection.length > 0) {
+                    sections.push(currentSection);
+                }
+                
+                // Si no hay saltos de página, tratar todo como una sección
+                if (sections.length === 0) {
+                    sections.push(children);
+                }
+                
+                // Procesar cada sección
+                for (const section of sections) {
+                    // Crear contenedor temporal para esta sección
+                    const tempDiv = document.createElement('div');
+                    tempDiv.style.cssText = `
+                        position: absolute;
+                        left: -9999px;
+                        width: 800px;
+                        background: white;
+                        padding: 30px;
+                        font-family: Arial, sans-serif;
+                        line-height: 1.6;
+                    `;
+                    
+                    // Clonar elementos de la sección
+                    section.forEach(element => {
+                        const clone = element.cloneNode(true);
+                        // Remover clases de page-break para evitar bordes innecesarios
+                        if (clone.classList.contains('page-break')) {
+                            clone.style.marginTop = '0';
+                            clone.style.paddingTop = '0';
+                            clone.style.borderTop = 'none';
+                        }
+                        tempDiv.appendChild(clone);
+                    });
+                    
+                    document.body.appendChild(tempDiv);
+                    
+                    try {
+                        // Capturar la sección
+                        const canvas = await html2canvas(tempDiv, {
+                            scale: 2,
+                            useCORS: true,
+                            allowTaint: true,
+                            backgroundColor: '#ffffff'
+                        });
+                        
+                        // Agregar nueva página si no es la primera
+                        if (!isFirstPage) {
+                            pdf.addPage();
+                        }
+                        isFirstPage = false;
+                        
+                        // Calcular dimensiones
+                        const imgWidth = 190; // Ancho en mm para A4
+                        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                        const maxPageHeight = 277; // Altura máxima por página A4
+                        
+                        const imgData = canvas.toDataURL('image/png');
+                        
+                        // Si cabe en una página
+                        if (imgHeight <= maxPageHeight) {
+                            pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+                        } else {
+                            // Dividir en múltiples páginas si es necesario
+                            let yPosition = 0;
+                            let remainingHeight = imgHeight;
+                            let pageNumber = 0;
+                            
+                            while (remainingHeight > 0) {
+                                if (pageNumber > 0) {
+                                    pdf.addPage();
+                                }
+                                
+                                const currentPageHeight = Math.min(maxPageHeight, remainingHeight);
+                                const sourceY = (yPosition * canvas.height) / imgHeight;
+                                const sourceHeight = (currentPageHeight * canvas.height) / imgHeight;
+                                
+                                // Crear canvas para esta porción
+                                const pageCanvas = document.createElement('canvas');
+                                const ctx = pageCanvas.getContext('2d');
+                                pageCanvas.width = canvas.width;
+                                pageCanvas.height = sourceHeight;
+                                
+                                ctx.drawImage(
+                                    canvas,
+                                    0, sourceY,
+                                    canvas.width, sourceHeight,
+                                    0, 0,
+                                    canvas.width, sourceHeight
+                                );
+                                
+                                const pageImgData = pageCanvas.toDataURL('image/png');
+                                pdf.addImage(pageImgData, 'PNG', 10, 10, imgWidth, currentPageHeight);
+                                
+                                yPosition += currentPageHeight;
+                                remainingHeight -= currentPageHeight;
+                                pageNumber++;
+                            }
+                        }
+                        
+                    } finally {
+                        document.body.removeChild(tempDiv);
+                    }
+                }
+                
+                pdf.save('documento.pdf');
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al generar el PDF');
+            } finally {
+                button.disabled = false;
+                button.textContent = '📥 Descargar PDF';
+                loading.style.display = 'none';
+            }
+        }
+        
+        // Código jQuery equivalente (si prefieres usar jQuery)
+        /*
+        $(document).ready(function() {
+            $('#downloadBtn').click(function() {
+                generatePDF();
+            });
+        });
+        */
+    </script>
+</body>
+</html>

@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Time Sheet Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header h2 {
+            font-size: 20px;
+            font-weight: normal;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            font-size: 18px;
+            color: #667eea;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: #fee;
+            border: 2px solid #f88;
+            color: #c00;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .success {
+            background: #efe;
+            border: 2px solid #8f8;
+            color: #080;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .employee-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #667eea;
+            margin-right: 10px;
+            min-width: 100px;
+        }
+
+        .info-value {
+            color: #333;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 6px;
+            text-align: center;
+            font-weight: bold;
+            white-space: nowrap;
+            font-size: 11px;
+        }
+
+        td {
+            padding: 8px 6px;
+            text-align: center;
+            border: 1px solid #ddd;
+            font-size: 11px;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        tbody tr:hover {
+            background: #e9ecef;
+        }
+
+        .totals-row {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        .totals-row td {
+            border-color: #5568d3;
+        }
+
+        .discount-cell {
+            color: red;
+            font-weight: bold;
+        }
+
+        .summary-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .summary-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            border: 2px solid #e9ecef;
+        }
+
+        .summary-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+            align-items: center;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-label {
+            color: #555;
+        }
+
+        .summary-value {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .editable-input {
+            width: 120px;
+            padding: 5px 10px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: right;
+            transition: all 0.3s;
+        }
+
+        .editable-input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .net-pay {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 20px auto;
+        }
+
+        .btn {
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        @media print {
+            body {
+                background: white !important;
+                padding: 0 !important;
+            }
+            .container {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                max-width: 100% !important;
+            }
+            .content {
+                padding: 10px !important;
+            }
+            .summary-section {
+                display: grid !important;
+                grid-template-columns: 1fr 1fr !important;
+                gap: 20px !important;
+                width: 100% !important;
+            }
+            .summary-card {
+                width: 100% !important;
+            }
+            .button-group {
+                display: none !important;
+            }
+            .editable-input {
+                border: none !important;
+                padding: 5px 0 !important;
+                text-align: right !important;
+                background: transparent !important;
+                font-size: 14px !important;
+                width: auto !important;
+            }
+            .summary-value {
+                display: block !important;
+            }
+            #error, #success {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .employee-info {
+                grid-template-columns: 1fr;
+            }
+            
+            table {
+                font-size: 10px;
+            }
+            
+            th, td {
+                padding: 5px 3px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+            .summary-section {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>WEEKLY TIME SHEETS</h1>
+            <h2>Las Delicias Import LLC</h2>
+        </div>
+        
+        <div class="content">
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Loading time sheet data...</p>
+            </div>
+            
+            <div id="error" style="display: none;"></div>
+            <div id="success" style="display: none;"></div>
+            
+            <div id="report" style="display: none;">
+                <!-- Employee Info -->
+                <div class="employee-info">
+                    <div class="info-row">
+                        <span class="info-label">Employee:</span>
+                        <span class="info-value" id="employeeName"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Start Date:</span>
+                        <span class="info-value" id="startDate"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">Pay Period:</span>
+                        <span class="info-value" id="payPeriod"></span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-label">End Date:</span>
+                        <span class="info-value" id="endDate"></span>
+                    </div>
+                </div>
+
+                <!-- Time Sheet Table -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Date</th>
+                                <th>In</th>
+                                <th>Out</th>
+                                <th>In</th>
+                                <th>Out</th>
+                                <th>Break 1 Out</th>
+                                <th>Break 1 In</th>
+                                <th>Break 2 Out</th>
+                                <th>Break 2 In</th>
+                                <th>Dcto</th>
+                                <th>Vac hrs</th>
+                                <th>Reg hrs</th>
+                                <th>OT hrs</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="timeSheetBody">
+                        </tbody>
+                        <tfoot>
+                            <tr class="totals-row">
+                                <td colspan="10" style="text-align: right; padding-right: 10px;">Total Hours:</td>
+                                <td id="totalDcto"></td>
+                                <td id="totalVac"></td>
+                                <td id="totalReg"></td>
+                                <td id="totalOT"></td>
+                                <td id="totalHours"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Summary Section -->
+                <div class="summary-section">
+                    <div class="summary-card">
+                        <div class="summary-title">Pay Summary</div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total hrs</span>
+                            <span class="summary-value" id="summaryTotalHrs"></span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label" id="regularHrsLabel"></span>
+                            <span class="summary-value" id="regularPay"></span>
+                        </div>
+                        <div class="summary-item" id="vacationRow" style="display: none;">
+                            <span class="summary-label" id="vacationHrsLabel"></span>
+                            <span class="summary-value" id="vacationPay"></span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label" id="overtimeHrsLabel"></span>
+                            <span class="summary-value" id="overtimePay"></span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Bonuses</span>
+                            <span class="summary-value" id="bonusInput"></span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Commissions</span>
+                            <span class="summary-value" id="commissionInput"></span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Total Gross Pay</span>
+                            <span class="summary-value" id="grossPay"></span>
+                        </div>
+                    </div>
+
+                    <div class="summary-card">
+                        <div class="summary-title">Taxes</div>
+                        <div class="summary-item">
+                            <span class="summary-label" id="ficaLabel"></span>
+                            <span class="summary-value" id="ficaInput"></span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label" id="federalLabel"></span>
+                            <span class="summary-value" id="federalInput"></span>
+                        </div>
+                        <div class="net-pay">
+                            <div class="summary-item" style="border: none; color: white;">
+                                <span class="summary-label" style="color: white;">Total Net Pay</span>
+                                <span class="summary-value" style="color: white;" id="netPay"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                   <button class="btn btn-primary" onclick="window.print()">
+                        🖨️ Print Report
+                    </button>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let reportData = null;
+        const urlParams = new URLSearchParams(window.location.search);
+        const workerId = urlParams.get('worker_id') || 'W_t0bxyv_wt5';
+        const weekYear = urlParams.get('week_year') || '2025-W43';
+        const apiUrl = `https://delitrack-delipayroll.jbb2s5.easypanel.host/backend/api/generate_summary_json.php?worker_id=${workerId}&week_year=${weekYear}`;
+
+        // Función para convertir decimal a formato HH:MM
+        function decimalToTime(decimal) {
+            if (decimal === 0 || decimal === null || decimal === undefined) {
+                return '0:00';
+            }
+            
+            const isNegative = decimal < 0;
+            decimal = Math.abs(decimal);
+            
+            const hours = Math.floor(decimal);
+            const minutes = Math.round((decimal - hours) * 60);
+            
+            const formatted = `${hours}:${minutes.toString().padStart(2, '0')}`;
+            return isNegative ? `-${formatted}` : formatted;
+        }
+
+        async function loadReport() {
+            try {
+                const response = await fetch(apiUrl);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                reportData = await response.json();
+                displayReport(reportData);
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('report').style.display = 'block';
+            } catch (error) {
+                console.error('Error loading report:', error);
+                document.getElementById('loading').style.display = 'none';
+                const errorDiv = document.getElementById('error');
+                errorDiv.style.display = 'block';
+                errorDiv.className = 'error';
+                errorDiv.innerHTML = `<strong>Error:</strong> ${error.message}<br><small>Could not load the time sheet report. Please check the worker ID and week year.</small>`;
+            }
+        }
+
+        function displayReport(data) {
+            document.getElementById('employeeName').textContent = data.worker.name;
+            document.getElementById('startDate').textContent = data.week_dates.start;
+            document.getElementById('payPeriod').textContent = data.week_year;
+            document.getElementById('endDate').textContent = data.week_dates.end;
+
+            const tbody = document.getElementById('timeSheetBody');
+            tbody.innerHTML = '';
+            data.days.forEach(day => {
+                const row = tbody.insertRow();
+                
+                // Obtener breaks
+                const break1Out = day.breaks && day.breaks[0] ? (day.breaks[0].out || '') : '';
+                const break1In = day.breaks && day.breaks[0] ? (day.breaks[0].in || '') : '';
+                const break2Out = day.breaks && day.breaks[1] ? (day.breaks[1].out || '') : '';
+                const break2In = day.breaks && day.breaks[1] ? (day.breaks[1].in || '') : '';
+                
+                // Formatear descuentos - solo mostrar si hay valor
+                const dctoDisplay = day.dcto !== 0 ? decimalToTime(day.dcto) : '';
+                const dctoClass = day.dcto < 0 ? 'discount-cell' : '';
+                
+                row.innerHTML = `
+                    <td>${day.day_name.substring(0, 3)}</td>
+                    <td>${day.date}</td>
+                    <td>${day.in1 || ''}</td>
+                    <td>${day.out1 || ''}</td>
+                    <td>${day.in2 || ''}</td>
+                    <td>${day.out2 || ''}</td>
+                    <td>${break1Out}</td>
+                    <td>${break1In}</td>
+                    <td>${break2Out}</td>
+                    <td>${break2In}</td>
+                    <td class="${dctoClass}">${dctoDisplay}</td>
+                    <td>${day.vacation > 0 ? decimalToTime(day.vacation) : ''}</td>
+                    <td>${day.regular > 0 ? decimalToTime(day.regular) : ''}</td>
+                    <td>${day.overtime > 0 ? decimalToTime(day.overtime) : ''}</td>
+                    <td style="font-weight: bold;">${decimalToTime(day.total)}</td>
+                `;
+            });
+
+            // Formatear totales - solo mostrar si hay valor
+            const totalDctoCell = document.getElementById('totalDcto');
+            const dctoTotal = data.week_totals.dcto !== 0 ? decimalToTime(data.week_totals.dcto) : '';
+            totalDctoCell.textContent = dctoTotal;
+            if (data.week_totals.dcto < 0) {
+                totalDctoCell.classList.add('discount-cell');
+            }
+            
+            document.getElementById('totalVac').textContent = data.week_totals.vacation > 0 ? decimalToTime(data.week_totals.vacation) : '';
+            document.getElementById('totalReg').textContent = data.week_totals.regular > 0 ? decimalToTime(data.week_totals.regular) : '';
+            document.getElementById('totalOT').textContent = data.week_totals.overtime > 0 ? decimalToTime(data.week_totals.overtime) : '';
+            document.getElementById('totalHours').textContent = decimalToTime(data.week_totals.total);
+
+            document.getElementById('summaryTotalHrs').textContent = decimalToTime(data.week_totals.total);
+            
+            // Regular Hours con formato completo
+            document.getElementById('regularHrsLabel').textContent = `Regular Hours (${decimalToTime(data.adjusted_hours.regular)} @ $${data.worker.hourly_rate}/hr):`;
+            document.getElementById('regularPay').textContent = `$${data.payments.regular_pay.toFixed(2)}`;
+            
+            // Vacation Hours con formato completo
+            if (data.adjusted_hours.vacation > 0) {
+                document.getElementById('vacationRow').style.display = 'flex';
+                document.getElementById('vacationHrsLabel').textContent = `Vacation Hours (${decimalToTime(data.adjusted_hours.vacation)} @ $${data.worker.hourly_rate}/hr):`;
+                document.getElementById('vacationPay').textContent = `$${data.payments.vacation_pay.toFixed(2)}`;
+            }
+            
+            // Overtime Hours con formato completo
+            document.getElementById('overtimeHrsLabel').textContent = `Overtime Hours (${decimalToTime(data.adjusted_hours.overtime)} @ $${data.worker.overtime_rate}/hr):`;
+            document.getElementById('overtimePay').textContent = `$${data.payments.overtime_pay.toFixed(2)}`;
+            
+            // Cargar bonuses y commissions
+            document.getElementById('bonusInput').textContent = data.payments.bonuses.toFixed(2);
+            document.getElementById('commissionInput').textContent = data.payments.commissions.toFixed(2);
+            
+            document.getElementById('grossPay').textContent = `$${data.payments.gross_pay.toFixed(2)}`;
+
+            document.getElementById('ficaLabel').textContent = `FICA`;
+            document.getElementById('ficaInput').textContent = data.payments.fica_deduction.toFixed(2);
+            document.getElementById('federalLabel').textContent = `Federal`;
+            document.getElementById('federalInput').textContent = data.payments.federal_deduction.toFixed(2);
+            document.getElementById('netPay').textContent = `$${data.payments.net_pay.toFixed(2)}`;
+
+            // Mostrar indicador si hay datos guardados
+            // if (data.has_saved_data) {
+            //     const successDiv = document.getElementById('success');
+            //     successDiv.style.display = 'block';
+            //     successDiv.className = 'success';
+            //     successDiv.innerHTML = '<strong>ℹ️ Info:</strong> This report has saved data. You can modify and save again.';
+            //     setTimeout(() => {
+            //         successDiv.style.display = 'none';
+            //     }, 5000);
+            // }
+        }
+
+        function recalculatePayments() {
+            if (!reportData) return;
+
+            const bonuses = parseFloat(document.getElementById('bonusInput').value) || 0;
+            const commissions = parseFloat(document.getElementById('commissionInput').value) || 0;
+            const ficaDeduction = parseFloat(document.getElementById('ficaInput').value) || 0;
+            const federalDeduction = parseFloat(document.getElementById('federalInput').value) || 0;
+
+            const baseGross = reportData.payments.regular_pay + reportData.payments.overtime_pay + (reportData.payments.vacation_pay || 0);
+            const newGross = baseGross + bonuses + commissions;
+            const netPay = newGross - ficaDeduction - federalDeduction;
+
+            document.getElementById('grossPay').textContent = `$${newGross.toFixed(2)}`;
+            document.getElementById('netPay').textContent = `$${netPay.toFixed(2)}`;
+        }
+
+        async function saveReport() {
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = true;
+            saveBtn.textContent = '💾 Saving...';
+
+            try {
+                const bonuses = parseFloat(document.getElementById('bonusInput').value) || 0;
+                const commissions = parseFloat(document.getElementById('commissionInput').value) || 0;
+                const ficaDeduction = parseFloat(document.getElementById('ficaInput').value) || 0;
+                const federalDeduction = parseFloat(document.getElementById('federalInput').value) || 0;
+                const ficaRate = parseFloat(reportData.worker.fica_tax_rate);
+                const federalRate = parseFloat(reportData.worker.federal_tax_rate);
+
+                const baseGross = reportData.payments.regular_pay + reportData.payments.overtime_pay + (reportData.payments.vacation_pay || 0);
+                const grossPay = baseGross + bonuses + commissions;
+                const netPay = grossPay - ficaDeduction - federalDeduction;
+
+                const payload = {
+                    worker_id: workerId,
+                    week_year: weekYear,
+                    total_hours: reportData.week_totals.total,
+                    regular_hours: reportData.adjusted_hours.regular,
+                    vacation_hours: reportData.adjusted_hours.vacation || 0,
+                    overtime_hours: reportData.adjusted_hours.overtime,
+                    regular_pay: reportData.payments.regular_pay,
+                    vacation_pay: reportData.payments.vacation_pay || 0,
+                    overtime_pay: reportData.payments.overtime_pay,
+                    bonuses: bonuses,
+                    commissions: commissions,
+                    gross_pay: grossPay,
+                    fica_rate: ficaRate,
+                    fica_deduction: ficaDeduction,
+                    federal_rate: federalRate,
+                    federal_deduction: federalDeduction,
+                    net_pay: netPay
+                };
+
+                const response = await fetch('https://delitrack-delipayroll.jbb2s5.easypanel.host/backend/api/save_payment_summary.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const successDiv = document.getElementById('success');
+                    successDiv.style.display = 'block';
+                    successDiv.className = 'success';
+                    successDiv.innerHTML = '<strong>Success!</strong> Payment summary saved successfully.';
+                    setTimeout(() => {
+                        successDiv.style.display = 'none';
+                    }, 5000);
+                } else {
+                    throw new Error(result.message || 'Failed to save report');
+                }
+            } catch (error) {
+                console.error('Error saving report:', error);
+                const errorDiv = document.getElementById('error');
+                errorDiv.style.display = 'block';
+                errorDiv.className = 'error';
+                errorDiv.innerHTML = `<strong>Error:</strong> ${error.message}`;
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 5000);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = '💾 Save Report';
+            }
+        }
+
+        loadReport();
+    </script>
+</body>
+</html>

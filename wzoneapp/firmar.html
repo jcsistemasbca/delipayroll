@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firma de Contrato de Trabajo</title>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    color: #333;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+#contrato-container {
+    background-color: #fff;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    max-width: 800px;
+    width: 100%;
+}
+
+h2, h4 {
+    text-align: center;
+    color: #002366;
+}
+
+#firma-seccion {
+    margin-top: 30px;
+    text-align: center;
+}
+
+#signature-pad {
+    border: 2px dashed #ccc;
+    border-radius: 5px;
+    cursor: crosshair;
+}
+
+#botones {
+    margin-top: 15px;
+}
+
+button {
+    background-color: #0056b3;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+    margin: 5px;
+    transition: background-color 0.3s;
+}
+
+button#limpiar-btn {
+    background-color: #6c757d;
+}
+
+button:hover {
+    opacity: 0.9;
+}
+
+#firma-guardada img {
+    border-top: 1px solid #333;
+    padding-top: 5px;
+    margin-top: 20px;
+    width: 250px;
+}
+
+/* Estilos para impresión */
+@media print {
+    body {
+        background-color: #fff;
+        padding: 0;
+    }
+    #contrato-container {
+        box-shadow: none;
+        border: none;
+    }
+    #botones {
+        display: none; /* Oculta los botones al imprimir */
+    }
+}
+    </style>
+</head>
+<body>
+
+    <div id="contrato-container">
+        <div id="contrato-texto">
+            <h2>CONTRATO INDIVIDUAL DE TRABAJO A TÉRMINO INDEFINIDO</h2>
+            <p>
+                <strong>EMPLEADOR:</strong> [Nombre del Empleador]<br>
+                <strong>TRABAJADOR:</strong> [Nombre del Trabajador]<br>
+                <strong>OFICIO:</strong> [Cargo del Trabajador]<br>
+                <strong>SALARIO:</strong> [Monto del Salario]
+            </p>
+
+            <p>Entre el EMPLEADOR y el TRABAJADOR, de las condiciones ya dichas, identificados como aparece al pie de sus firmas, se ha celebrado el presente contrato individual de trabajo, regido además por las siguientes cláusulas:</p>
+            
+            <h4>CLÁUSULA PRIMERA: OBLIGACIONES</h4>
+            [cite_start]<p>El EMPLEADOR contrata los servicios personales del TRABAJADOR y éste se obliga a poner al servicio del EMPLEADOR toda su capacidad normal de trabajo, en forma exclusiva en el desempeño de las funciones propias del oficio mencionado. [cite: 4]</p>
+
+            <h4>CLÁUSULA SEGUNDA: MARCO LEGAL</h4>
+            [cite_start]<p>Las partes declaran que en el presente contrato se entienden incorporadas, en lo pertinente, las disposiciones legales que regulan las relaciones entre la empresa y sus trabajadores. [cite: 5]</p>
+            
+            <h4>CLÁUSULA SÉPTIMA: PERÍODO DE PRUEBA</h4>
+            [cite_start]<p>Los primeros dos (2) meses del presente contrato se consideran como período de prueba y, por consiguiente, cualquiera de las partes podrá terminar el contrato unilateralmente, en cualquier momento durante dicho período. [cite: 27]</p>
+
+            <p>Para constancia se firma en dos o más ejemplares del mismo tenor y valor, en la ciudad de Barrancabermeja, a la fecha de hoy.</p>
+        </div>
+
+        <div id="firma-seccion">
+            <h4>FIRMA DEL TRABAJADOR</h4>
+            <p>Por favor, firme en el siguiente recuadro:</p>
+            <canvas id="signature-pad" width="400" height="200"></canvas>
+            <div id="botones">
+                <button id="guardar-btn">Aceptar y Guardar Firma</button>
+                <button id="limpiar-btn">Limpiar</button>
+            </div>
+            <div id="firma-guardada">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', () => {
+    const canvas = document.getElementById('signature-pad');
+    const ctx = canvas.getContext('2d');
+    const guardarBtn = document.getElementById('guardar-btn');
+    const limpiarBtn = document.getElementById('limpiar-btn');
+    const firmaGuardadaContainer = document.getElementById('firma-guardada');
+
+    let drawing = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    // Configuración del lápiz
+    ctx.strokeStyle = '#000000'; // Color de la firma
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    
+    // Función para obtener la posición correcta del cursor, considerando el scroll
+    function getMousePos(canvasDom, mouseEvent) {
+        const rect = canvasDom.getBoundingClientRect();
+        return {
+            x: mouseEvent.clientX - rect.left,
+            y: mouseEvent.clientY - rect.top
+        };
+    }
+    
+    // Función para obtener la posición del dedo en dispositivos táctiles
+     function getTouchPos(canvasDom, touchEvent) {
+        const rect = canvasDom.getBoundingClientRect();
+        return {
+            x: touchEvent.touches[0].clientX - rect.left,
+            y: touchEvent.touches[0].clientY - rect.top
+        };
+    }
+
+
+    function startDrawing(e) {
+        drawing = true;
+        const pos = getMousePos(canvas, e);
+        [lastX, lastY] = [pos.x, pos.y];
+    }
+
+    function draw(e) {
+        if (!drawing) return;
+        
+        e.preventDefault(); // Evita el scroll mientras se firma
+        const pos = getMousePos(canvas, e);
+        ctx.beginPath();
+        ctx.moveTo(lastX, lastY);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+        [lastX, lastY] = [pos.x, pos.y];
+    }
+    
+    function stopDrawing() {
+        drawing = false;
+    }
+
+    // Eventos para el Mouse
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mousemove', draw);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseout', stopDrawing);
+
+    // Eventos para Pantallas Táctiles
+    canvas.addEventListener('touchstart', (e) => {
+        const touchPos = getTouchPos(canvas, e);
+        startDrawing({ clientX: touchPos.x, clientY: touchPos.y });
+    });
+    canvas.addEventListener('touchmove', (e) => {
+        const touchPos = getTouchPos(canvas, e);
+        draw({ clientX: touchPos.x, clientY: touchPos.y, preventDefault: () => e.preventDefault() });
+    });
+    canvas.addEventListener('touchend', stopDrawing);
+
+
+    // Lógica de los botones
+    limpiarBtn.addEventListener('click', () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        firmaGuardadaContainer.innerHTML = '';
+    });
+
+    guardarBtn.addEventListener('click', () => {
+        if (canvas.toDataURL() === document.createElement('canvas').toDataURL()) {
+            alert("Por favor, realice una firma antes de guardar.");
+            return;
+        }
+
+        const dataURL = canvas.toDataURL('image/png'); // Convierte el dibujo a una imagen
+        const signatureImage = document.createElement('img');
+        signatureImage.src = dataURL;
+        
+        firmaGuardadaContainer.innerHTML = ''; // Limpia por si había una firma anterior
+        firmaGuardadaContainer.appendChild(signatureImage);
+        
+        const p = document.createElement('p');
+        p.textContent = "[Nombre del Trabajador]";
+        firmaGuardadaContainer.appendChild(p);
+
+        alert("Firma guardada. Ahora puedes imprimir esta página como PDF.");
+    });
+});
+    </script>
+</body>
+</html>

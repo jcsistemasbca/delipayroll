@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Delipayroll - Dashboard Administrativo</title>
+	<!-- Bootstrap CSS -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+	<!-- Bootstrap Icons -->
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet" />
+	<!-- DataTables CSS -->
+	<link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+	<link href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css" rel="stylesheet" />
+	<link href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap5.min.css" rel="stylesheet" />
+	<!-- Custom CSS -->
+	<link href="assets/css/style.css" rel="stylesheet" />
+</head>
+
+<body class="bg-light text-dark">
+	<div id="update-banner"
+		class="position-fixed top-0 start-50 translate-middle-x bg-warning text-dark p-2 d-none text-center"
+		style="z-index: 9999; width: 100%;">
+		<small>
+			<i class="bi bi-arrow-clockwise me-2"></i>
+			Nueva versión disponible.
+			<button id="update-btn" class="btn btn-sm btn-dark ms-2">Actualizar ahora</button>
+		</small>
+	</div>
+	<!-- Sidebar -->
+	<div class="sidebar" id="sidebar">
+		<div class="sidebar-header">
+			<h4 class="text-center text-light">
+				<i class="bi bi-people-fill"></i> Delipayroll
+			</h4>
+		</div>
+		<ul class="nav flex-column">
+			<li class="nav-item">
+				<a class="nav-link active" href="#" onclick="showSection('dashboard')">
+					<i class="bi bi-speedometer2"></i> Dashboard
+				</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href="#" onclick="showSection('workers')">
+					<i class="bi bi-person-plus"></i> Registro de Trabajadores
+				</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href="#" onclick="showSection('documents')">
+					<i class="bi bi-file-earmark-arrow-up"></i> Cargue de Soportes
+				</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href="#" onclick="showSection('manual')">
+					<i class="bi bi-book"></i> Manual de la Empresa
+				</a>
+			</li>
+			<li class="nav-item">
+				<a class="nav-link" href="#" onclick="showSection('certificados')">
+					<i class="bi bi-patch-check"></i> Certificados y Otros
+				</a>
+			</li>
+		</ul>
+	</div>
+
+	<!-- Main Content -->
+	<div class="main-content">
+		<!-- Top Navbar -->
+		<!-- Top Navbar -->
+		<nav class="navbar navbar-expand-lg navbar-dark border-bottom">
+			<div class="container-fluid">
+				<button class="btn btn-outline-light me-3" onclick="toggleSidebar()">
+					<i class="bi bi-list"></i>
+				</button>
+				<span class="navbar-brand mb-0 h1">Dashboard Administrativo</span>
+
+				<div class="d-flex align-items-center">
+					<!-- Connection Status -->
+					<div id="connection-status" class="me-3">
+						<span class="badge">
+							<i class="bi bi-wifi-off"></i> Verificando conexión...
+						</span>
+					</div>
+
+					<!-- User Info -->
+					<div class="me-3 text-muted">
+						<i class="bi bi-person-circle"></i>
+						<span id="current-user">admin</span>
+					</div>
+
+					<!-- Office Info -->
+					<div class="me-3 text-info" id="office-info" style="display: none">
+						<i class="bi bi-building"></i>
+						<span id="current-office"></span>
+					</div>
+
+					<!-- Date -->
+					<div class="me-3 text-light">
+						<i class="bi bi-calendar"></i> <span id="current-date"></span>
+					</div>
+
+					<!-- Logout Button -->
+					<button class="btn btn-outline-light bg-danger btn-sm" onclick="logout()" title="Cerrar Sesión">
+						<i class="bi bi-box-arrow-right"></i>
+					</button>
+				</div>
+			</div>
+		</nav>
+
+		<!-- Content Area -->
+		<div class="content-area p-4">
+			<!-- Dashboard Section -->
+			<div id="dashboard-section" class="content-section">
+				<h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+				<div class="row g-4">
+					<div class="col-md-3">
+						<div class="card bg-primary text-white">
+							<div class="card-body">
+								<div class="d-flex justify-content-between">
+									<div>
+										<h4 id="total-workers">0</h4>
+										<p class="card-text">Total Trabajadores</p>
+									</div>
+									<div class="align-self-center">
+										<i class="bi bi-people fs-1"></i>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-3">
+						<div class="card bg-success text-white">
+							<div class="card-body">
+								<div class="d-flex justify-content-between">
+									<div>
+										<h4 id="active-workers">0</h4>
+										<p class="card-text">Trabajadores Activos</p>
+									</div>
+									<div class="align-self-center">
+										<i class="bi bi-person-check fs-1"></i>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-3">
+						<div class="card bg-warning text-dark">
+							<div class="card-body">
+								<div class="d-flex justify-content-between">
+									<div>
+										<h4 id="pending-documents">0</h4>
+										<p class="card-text">Documentos Pendientes</p>
+									</div>
+									<div class="align-self-center">
+										<i class="bi bi-file-earmark-exclamation fs-1"></i>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-md-3">
+						<div class="card bg-info text-white">
+							<div class="card-body">
+								<div class="d-flex justify-content-between">
+									<div>
+										<h4 id="this-week-uploads">0</h4>
+										<p class="card-text">Cargas Esta Semana</p>
+									</div>
+									<div class="align-self-center">
+										<i class="bi bi-upload fs-1"></i>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Recent Activity -->
+				<div class="row mt-4">
+					<div class="col-lg-8">
+						<div class="card">
+							<div class="card-header">
+								<h5><i class="bi bi-clock-history"></i> Actividad Reciente</h5>
+							</div>
+							<div class="card-body">
+								<div id="recent-activity">
+									<p class="text-muted">No hay actividad reciente</p>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-4">
+						<div class="card">
+							<div class="card-header">
+								<h5><i class="bi bi-calendar-week"></i> Esta Semana</h5>
+							</div>
+							<div class="card-body">
+								<p><strong>Semana:</strong> <span id="current-week"></span></p>
+								<p><strong>Fecha:</strong> <span id="current-date"></span></p>
+								<hr />
+								<small class="text-muted">Sistema actualizado</small>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Workers Section -->
+			<div id="workers-section" class="content-section" style="display: none">
+				<div class="d-flex justify-content-between align-items-center mb-4">
+					<div>
+						<h2><i class="bi bi-person-plus"></i> Registro de Trabajadores</h2>
+						<div id="office-filter-info" class="text-muted small" style="display: none">
+							<i class="bi bi-info-circle"></i> Mostrando solo trabajadores de la
+							oficina: <span id="office-filter-name"></span>
+						</div>
+					</div>
+					<button class="btn btn-primary" onclick="showWorkerModal()">
+						<i class="bi bi-plus-circle"></i> Nuevo Trabajador
+					</button>
+				</div>
+
+				<!-- Workers Table -->
+				<div class="card">
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="table table-light table-striped table-hover" id="workers-table">
+								<thead>
+									<tr>
+										<th>ID</th>
+										<th>Nombre Completo</th>
+										<th>Tipo de Contrato</th>
+										<th>Cargo</th>
+
+										<th>Teléfono</th>
+										<th>Fecha Ingreso</th>
+										<th>Estado</th>
+										<th>Contrato</th>
+										<th>Prog Seg</th>
+										<th>Acciones</th>
+									</tr>
+								</thead>
+								<tbody id="workers-tbody">
+									<!-- Workers data will be populated here -->
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Documents Section -->
+			<div id="documents-section" class="content-section" style="display: none">
+				<h2 class="mb-4">
+					<i class="bi bi-file-earmark-arrow-up"></i> Cargue de Soportes
+				</h2>
+
+				<!-- Worker Selection -->
+				<div class="card mb-4">
+					<div class="card-header">
+						<h5>Seleccionar Trabajador</h5>
+					</div>
+					<div class="card-body">
+						<div class="row">
+							<div class="col-md-5">
+								<select class="form-select" id="worker-select">
+									<option value="">Seleccione un trabajador...</option>
+								</select>
+							</div>
+							<div class="col-md-3">
+
+								<div class="input-group">
+									<input type="week" class="form-control" id="week-select" title="Seleccionar semana" />
+									<span class="input-group-text" id="week-status-indicator" style="min-width: 80px; justify-content: center;">
+										<span class="text-muted">...</span>
+									</span>
+								</div>
+								 
+								
+								 
+							</div>
+							<div class="col-md-4">
+								<div class="btn-group" role="group">
+									<button class="btn btn-success" onclick="ActivarSoportes()">Mostrar Soportes</button>
+									<button class="btn btn-danger" onclick="OcultarSoportes()">Ocultar Soportes</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Document Upload Forms -->
+				<div class="row g-4">
+					<div class="col-lg-4">
+						<div class="card">
+							<div class="card-header">
+								<h5><i class="bi bi-clock"></i> Tarjeta de Horas (CSV)</h5>
+							</div>
+							<div class="card-body">
+								<form id="timecard-form">
+									<div class="mb-3">
+										<label class="form-label">Cargar archivo de horas (CSV)</label>
+										<input type="file" class="form-control" accept=".csv" id="timecard-csv" />
+									</div>
+									<button type="submit" class="btn btn-primary w-100">
+										<i class="bi bi-upload"></i> Cargar Tarjeta de Horas
+									</button>
+								</form>
+							</div>
+						</div>
+					</div>
+					<!-- <div class="col-lg-4">
+						<div class="card">
+							<div class="card-header">
+								<h5><i class="bi bi-file-text"></i> Resumen de Horas</h5>
+							</div>
+							<div class="card-body">
+								<form id="summary-form">
+									<div class="mb-3">
+										<label class="form-label">Cargar PDF Resumen y Valores</label>
+										<input type="file" class="form-control" accept=".pdf" id="summary-pdf" />
+									</div>
+									<button type="submit" class="btn btn-success w-100">
+										<i class="bi bi-upload"></i> Cargar Resumen
+									</button>
+								</form>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-4">
+						<div class="card">
+							<div class="card-header">
+								<h5><i class="bi bi-receipt"></i> Comprobante de Pago</h5>
+							</div>
+							<div class="card-body">
+								<form id="payment-form">
+									<div class="mb-3">
+										<label class="form-label">Cargar Comprobante de Pago</label>
+										<input type="file" class="form-control" accept=".pdf" id="payment-pdf" />
+									</div>
+									<button type="submit" class="btn btn-warning w-100">
+										<i class="bi bi-upload"></i> Cargar Comprobante
+									</button>
+								</form>
+							</div>
+						</div>
+					</div> -->
+				</div>
+
+				<!-- Uploaded Documents Table -->
+				<div class="card mt-4">
+					<div class="card-header">
+						<h5>Documentos Cargados</h5>
+					</div>
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="table table-light table-striped" id="documents-table">
+								<thead>
+									<tr>
+										<th>Trabajador</th>
+										<th>Semana</th>
+										<th>Tarjeta Horas</th>
+										<th>Resumen</th>
+										<th>Comprobante</th>
+										<th>Fecha Carga</th>
+										<th>Acciones</th>
+									</tr>
+								</thead>
+								<tbody id="documents-tbody">
+									<!-- Documents data will be populated here -->
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Manual Section -->
+			<div id="manual-section" class="content-section" style="display: none">
+				<h2 class="mb-4"><i class="bi bi-book"></i> Manual de la Empresa</h2>
+
+				<div class="row">
+					<div class="col-lg-6">
+						<div class="card">
+							<div class="card-header">
+								<h5>Cargar Nuevo Manual</h5>
+							</div>
+							<div class="card-body">
+								<form id="manual-form">
+									<div class="mb-3">
+										<label class="form-label">Título del Manual</label>
+										<input type="text" class="form-control" id="manual-title"
+											placeholder="Ej: Manual de Procedimientos 2025" />
+									</div>
+									<div class="mb-3">
+										<label class="form-label">Descripción</label>
+										<textarea class="form-control" id="manual-description" rows="3"
+											placeholder="Descripción del manual..."></textarea>
+									</div>
+									<div class="mb-3">
+										<label class="form-label">Archivo PDF</label>
+										<input type="file" class="form-control" accept=".pdf" id="manual-pdf" />
+									</div>
+									<button type="submit" class="btn btn-primary w-100">
+										<i class="bi bi-upload"></i> Cargar Manual
+									</button>
+								</form>
+							</div>
+						</div>
+					</div>
+					<div class="col-lg-6">
+						<div class="card">
+							<div class="card-header">
+								<h5>Manual Actual</h5>
+							</div>
+							<div class="card-body" id="current-manual">
+								<p class="text-muted">No hay manual cargado</p>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<!-- Manuals History -->
+				<div class="card mt-4">
+					<div class="card-header">
+						<h5>Historial de Manuales</h5>
+					</div>
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="table table-light table-striped" id="manuals-table">
+								<thead>
+									<tr>
+										<th>Título</th>
+										<th>Descripción</th>
+										<th>Fecha Carga</th>
+										<th>Estado</th>
+										<th>Acciones</th>
+									</tr>
+								</thead>
+								<tbody id="manuals-tbody">
+									<!-- Manuals data will be populated here -->
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+			</div>
+
+
+			<div id="certificados-section" class="content-section" style="display: none">
+				<h2 class="mb-4"><i class="bi bi-patch-check"></i> Documentos Individuales</h2>
+				
+				<div class="card" style="max-width: 600px;">
+					<div class="card-header">
+						<h5>Cargar Documento (Certificado, Contrato, etc.)</h5>
+					</div>
+					<div class="card-body">
+						<form id="upload-individual-form">
+							<div class="mb-3">
+								<label for="worker-select-individual" class="form-label">Trabajador:</label>
+								<select id="worker-select-individual" class="form-select" required>
+									<option value="">Cargando trabajadores...</option>
+								</select>
+							</div>
+							<div class="mb-3">
+								<label for="document-type-input" class="form-label">Tipo de Documento:</label>
+								<input type="text" class="form-control" id="document-type-input" placeholder="Ej: Certificado de Capacitación" required>
+							</div>
+							<div class="mb-3">
+								<label for="individual-file-input" class="form-label">Archivo (PDF, JPG, PNG, etc.):</label>
+								<input class="form-control" type="file" id="individual-file-input" required>
+							</div>
+							<button type="submit" class="btn btn-primary">
+								<i class="bi bi-upload"></i> Subir Archivo
+							</button>
+						</form>
+
+						<div class="card" style="max-width: 600px;">
+					</div>
+                
+                
+                
+
+
+					</div>
+				</div>
+
+				<div class="card mt-4">
+                    <div class="card-header">
+                        <h5>Documentos Individuales Cargados</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-light table-striped table-hover" id="worker-files-table">
+                                <thead>
+                                    <tr>
+                                        <th>Trabajador</th>
+                                        <th>Oficina</th>
+                                        <th>Tipo de Documento</th>
+                                        <th>Nombre del Archivo</th>
+                                        <th>Fecha Carga</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="worker-files-tbody">
+                                    <tr>
+                                        <td colspan="6" class="text-center">Cargando...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+			
+
+
+		</div>
+	</div>
+
+	<!-- Worker Modal -->
+	<div class="modal fade" id="workerModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content ">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="workerModalTitle">Nuevo Trabajador</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="worker-form">
+                        <div class="row g-3">
+                            <div class="col-md-12">
+                                <label class="form-label">Nombre Completo *</label>
+                                <input type="text" class="form-control" id="worker-name" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">ID Documento *</label>
+                                <input type="text" class="form-control" id="worker-document" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Dirección *</label>
+                                <textarea class="form-control" id="worker-address" rows="2" required></textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Teléfono *</label>
+                                <input type="tel" class="form-control" id="worker-phone" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Email *</label>
+                                <input type="email" class="form-control" id="worker-email" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha de Nacimiento *</label>
+                                <input type="date" class="form-control" id="worker-birthdate" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="worker-contract-type" class="form-label">Tipo de Contrato</label>
+                                <select class="form-select" id="worker-contract-type" required>
+                                    <option value="" disabled selected>Seleccione un tipo</option>
+                                    <option value="Empleado">Empleado</option>
+                                    <option value="Contratista">Contratista</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Cargo *</label>
+                                <input type="text" class="form-control" id="worker-position" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Fecha de Ingreso *</label>
+                                <input type="date" class="form-control" id="worker-startdate" required />
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label">Valor Hora Ordinaria ($) *</label>
+                                <input type="number" class="form-control" id="worker-hourly-rate" step="0.01" value="0.00" required />
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Valor Hora Extra ($) *</label>
+                                <input type="number" class="form-control" id="worker-overtime-rate" step="0.01" value="0.00" required />
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label class="form-label">Oficina *</label>
+                                <select class="form-select" id="worker-office" required>
+                                    <option value="">Seleccionar oficina...</option>
+                                    <option value="Dallas">Dallas</option>
+                                    <option value="Bissonnet">Bissonnet</option>
+                                    <option value="West">West</option>
+                                </select>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Contacto de Emergencia</label>
+                                <input type="text" class="form-control" id="worker-emergency"
+                                    placeholder="Nombre y teléfono" />
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label">Datos Adicionales</label>
+                                <textarea class="form-control" id="worker-additional" rows="3"
+                                    placeholder="Información adicional relevante..."></textarea>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Cancelar
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="saveWorker()">
+                        Guardar Trabajador
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+	<!-- Bootstrap JS -->
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+	<!-- DataTables JS -->
+	<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+	<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+	<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+	<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+	<script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
+	<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+	<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap5.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+	<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+	<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+	<!-- Custom JS -->
+	<script src="assets/js/register-sw_v2.js"></script>
+	<script src="assets/js/auth.js"></script>
+	<script src="assets/js/config.js"></script>
+	<script src="assets/js/utils.js"></script>
+	<script src="assets/js/api_v5.js"></script>
+	<script src="assets/js/app_v5.js"></script>
+</body>
+
+</html>

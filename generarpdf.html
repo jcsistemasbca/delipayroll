@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descargar PDF desde DIV</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        #contenido {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #007bff;
+            padding-bottom: 10px;
+        }
+        
+        .info-box {
+            background: #e7f3ff;
+            border: 1px solid #b3d9ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        
+        .highlight {
+            background: #fff3cd;
+            padding: 10px;
+            border-left: 4px solid #ffc107;
+            margin: 15px 0;
+        }
+        
+        #descargarBtn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        #descargarBtn:hover {
+            background: #0056b3;
+        }
+        
+        #descargarBtn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            display: none;
+            margin-left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="contenido">
+        <h1>Documento de Ejemplo</h1>
+        
+        <p>Este es el contenido que se convertirá a PDF. Puedes incluir cualquier HTML aquí:</p>
+        
+        <ul>
+            <li>Texto formateado</li>
+            <li>Listas</li>
+            <li>Imágenes</li>
+            <li>Tablas</li>
+        </ul>
+        
+        <div class="info-box">
+            <h3>Información Importante</h3>
+            <p>Este contenido se mantendrá exactamente como se ve en pantalla.</p>
+        </div>
+        
+        <div class="highlight">
+            <strong>Nota:</strong> Los estilos CSS también se preservan en el PDF.
+        </div>
+        
+        <table border="1" style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+            <tr style="background: #f8f9fa;">
+                <th style="padding: 10px;">Columna 1</th>
+                <th style="padding: 10px;">Columna 2</th>
+                <th style="padding: 10px;">Columna 3</th>
+            </tr>
+            <tr>
+                <td style="padding: 10px;">Dato 1</td>
+                <td style="padding: 10px;">Dato 2</td>
+                <td style="padding: 10px;">Dato 3</td>
+            </tr>
+        </table>
+        
+        <p><strong>Fecha:</strong> <span id="fecha"></span></p>
+    </div>
+    
+    <button id="descargarBtn" onclick="descargarPDF()">
+        📄 Descargar PDF
+        <span class="loading">Generando...</span>
+    </button>
+    
+    <script>
+        // Mostrar fecha actual
+        document.getElementById('fecha').textContent = new Date().toLocaleDateString('es-ES');
+        
+        // Función principal para descargar PDF
+        function descargarPDF() {
+            const boton = document.getElementById('descargarBtn');
+            const loading = document.querySelector('.loading');
+            
+            // Mostrar estado de carga
+            boton.disabled = true;
+            loading.style.display = 'inline';
+            
+            // Obtener el div que queremos convertir
+            const elemento = document.getElementById('contenido');
+            
+            // Configuración para html2canvas
+            const opciones = {
+                scale: 2, // Mejor calidad
+                useCORS: true, // Para imágenes externas
+                logging: false, // Sin logs en consola
+                letterRendering: true, // Mejor renderizado de texto
+                allowTaint: true
+            };
+            
+            // Convertir HTML a canvas
+            html2canvas(elemento, opciones).then(function(canvas) {
+                // Crear nuevo documento PDF
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                // Dimensiones de la página A4
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                
+                // Obtener dimensiones del canvas
+                const canvasWidth = canvas.width;
+                const canvasHeight = canvas.height;
+                
+                // Calcular escala para ajustar al ancho de la página
+                const ratio = Math.min(pageWidth / canvasWidth, pageHeight / canvasHeight);
+                
+                const imgWidth = canvasWidth * ratio;
+                const imgHeight = canvasHeight * ratio;
+                
+                // Centrar la imagen en la página
+                const x = (pageWidth - imgWidth) / 2;
+                const y = 10; // Margen superior
+                
+                // Convertir canvas a imagen
+                const imgData = canvas.toDataURL('image/png');
+                
+                // Añadir imagen al PDF
+                pdf.addImage(imgData, 'PNG', x, y, imgWidth, imgHeight);
+                
+                // Generar nombre del archivo
+                const nombreArchivo = `documento_${new Date().getTime()}.pdf`;
+                
+                // Descargar el PDF
+                pdf.save(nombreArchivo);
+                
+                // Restaurar botón
+                boton.disabled = false;
+                loading.style.display = 'none';
+                
+            }).catch(function(error) {
+                console.error('Error al generar PDF:', error);
+                alert('Error al generar el PDF. Por favor, intenta nuevamente.');
+                
+                // Restaurar botón
+                boton.disabled = false;
+                loading.style.display = 'none';
+            });
+        }
+        
+        // Función alternativa más simple (sin opciones avanzadas)
+        function descargarPDFSimple() {
+            const elemento = document.getElementById('contenido');
+            
+            html2canvas(elemento).then(function(canvas) {
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF();
+                const imgData = canvas.toDataURL('image/png');
+                
+                // Añadir imagen ocupando toda la página
+                pdf.addImage(imgData, 'PNG', 10, 10, 190, 0);
+                pdf.save('documento.pdf');
+            });
+        }
+    </script>
+</body>
+</html>
