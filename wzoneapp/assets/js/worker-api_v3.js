@@ -104,6 +104,41 @@ class WorkerAPI {
     }
 
     /**
+     * Get worker personal files from worker_files table
+     * @param {string} workerId - Worker ID
+     * @returns {Promise<Array>} Array of personal files
+     */
+    async getWorkerPersonalFiles(workerId) {
+        try {
+            console.log('Getting worker personal files for:', workerId);
+            
+            const response = await fetch(`https://delitrack-delipayroll.jbb2s5.easypanel.host/backend/api/worker_data.php`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    action: 'get_worker_personal_files',
+                    worker_id: workerId
+                })
+            });
+
+            console.log('Response status:', response.status);
+            const data = await response.json();
+            console.log('Personal files response data:', data);
+            
+            if (data.success) {
+                return data.files || [];
+            } else {
+                throw new Error(data.message || 'Error al obtener archivos personales');
+            }
+        } catch (error) {
+            console.error('Get worker personal files error:', error);
+            throw error;
+        }
+    }
+
+    /**
      * Get worker activity log
      * @param {string} workerId - Worker ID
      * @returns {Promise<Array>} Array of activities
@@ -198,6 +233,27 @@ class WorkerAPI {
         // Use server URL for manuals
         const url = `${this.uploadsURL}/manuals/${filename}`;
         console.log('Generated manual URL:', url);
+        return url;
+    }
+
+    /**
+     * Get direct personal file URL for viewing/downloading
+     * @param {string} filePath - File path from worker_files table
+     * @returns {string} Direct URL to personal file
+     */
+    getPersonalFileDirectUrl(filePath) {
+        if (!filePath) {
+            console.error('File path is required for personal file URL');
+            return '#';
+        }
+
+        // Use server URL for personal files
+        // filePath already comes with the full path from the table
+        const url = filePath.startsWith('http') 
+            ? filePath 
+            : `https://delitrack-delipayroll.jbb2s5.easypanel.host/backend/${filePath}`;
+        
+        console.log('Generated personal file URL:', url);
         return url;
     }
 

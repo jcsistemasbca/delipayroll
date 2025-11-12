@@ -58,6 +58,10 @@ try {
         case 'get_worker_documents':
             getWorkerDocuments($pdo, $workerId);
             break;
+
+        case 'get_worker_personal_files':
+            getWorkerPersonalFiles($pdo, $workerId);
+            break;
             
         case 'get_manuals':
             getManuals($pdo);
@@ -290,6 +294,56 @@ function getWorkerDocuments($pdo, $workerId) {
         
     } catch (PDOException $e) {
         echo json_encode(['success' => false, 'message' => 'Error al obtener documentos: ' . $e->getMessage()]);
+    }
+}
+
+/**
+ * Get worker personal files from worker_files table
+ */
+function getWorkerPersonalFiles($pdo, $workerId) {
+    try {
+        $stmt = $pdo->prepare("
+            SELECT 
+                id,
+                worker_id,
+                office,
+                worker_name,
+                document_type,
+                file_name,
+                file_path,
+                uploaded_at
+            FROM worker_files 
+            WHERE worker_id = ? 
+            ORDER BY uploaded_at DESC
+        ");
+        $stmt->execute([$workerId]);
+        $files = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        
+        // Format files for display
+        $formattedFiles = [];
+        foreach ($files as $file) {
+            $formattedFiles[] = [
+                'id' => $file['id'],
+                'worker_id' => $file['worker_id'],
+                'office' => $file['office'] ?? 'N/A',
+                'worker_name' => $file['worker_name'] ?? 'N/A',
+                'document_type' => $file['document_type'],
+                'file_name' => $file['file_name'],
+                'file_path' => $file['file_path'],
+                'uploaded_at' => $file['uploaded_at'],
+                'fecha_formateada' => date('d/m/Y H:i', strtotime($file['uploaded_at'] ?? 'now'))
+            ];
+        }
+        
+        echo json_encode([
+            'success' => true,
+            'files' => $formattedFiles,
+            'total' => count($formattedFiles),
+            'message' => 'Archivos personales obtenidos correctamente'
+        ]);
+        
+    } catch (PDOException $e) {
+        echo json_encode(['success' => false, 'message' => 'Error al obtener archivos personales: ' . $e->getMessage()]);
     }
 }
 

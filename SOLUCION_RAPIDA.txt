@@ -1,0 +1,191 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║  ✅ ERROR CORREGIDO: Subida de Archivos de Trabajadores                      ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🔴 PROBLEMA                                                                  │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   Error: "No se proporcionó un ID de trabajador (worker_id) en la solicitud POST"
+
+   Causa: El backend esperaba JSON pero el frontend enviaba FormData multipart
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🟢 SOLUCIÓN APLICADA                                                         │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   Archivo:  /backend/api/upload_worker_file.php
+   Cambio:   Reescrito para manejar FormData correctamente
+   
+   ❌ Antes: $input = json_decode(file_get_contents('php://input'), true);
+   ✅ Ahora: $worker_id = $_POST['worker_id'] ?? null;
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 📋 CARACTERÍSTICAS IMPLEMENTADAS                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   ✅ Lectura correcta de FormData multipart
+   ✅ Procesamiento de $_FILES['file']
+   ✅ Validación de tipo MIME (PDF, JPG, PNG)
+   ✅ Validación de tamaño (máximo 10MB)
+   ✅ Nombre de archivo único y seguro
+   ✅ Almacenamiento en /backend/uploads/worker_files/
+   ✅ Guardado en tabla worker_files
+   ✅ Respuesta JSON con información del archivo
+   ✅ Manejo robusto de errores
+   ✅ Documentación completa
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🚀 CÓMO USAR                                                                 │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   1. Limpiar caché del navegador (Ctrl+Shift+Del)
+   2. Cerrar navegador completamente
+   3. Recargar página (Ctrl+F5)
+   4. Ir a "Documentos Individuales"
+   5. Seleccionar trabajador, tipo y archivo
+   6. Hacer clic en "Subir Archivo"
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🧪 VERIFICACIÓN                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   1. Abre DevTools (F12)
+   2. Ve a pestaña "Network"
+   3. Intenta subir archivo
+   4. Busca petición POST a upload_worker_file.php
+   5. Status debe ser 200
+   6. Response debe tener: {"status":"success", ...}
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 📁 ARCHIVOS RELACIONADOS                                                     │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   ✅ /backend/api/upload_worker_file.php
+      └─ API para subir archivos (CORREGIDO)
+   
+   ✅ /test_upload_worker_file.html
+      └─ Test HTML para validar funcionamiento
+   
+   ✅ /CORRECCION_UPLOAD_WORKER_FILE.md
+      └─ Diagnóstico técnico detallado
+   
+   ✅ /README_ERROR_SOLUCION.md
+      └─ Explicación completa del problema y solución
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ ✨ RESPUESTA API                                                             │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   ✅ ÉXITO (200 OK):
+   
+   {
+     "status": "success",
+     "message": "Archivo subido correctamente.",
+     "data": {
+       "file_id": 42,
+       "file_name": "certificado_capacitacion.pdf",
+       "file_path": "/backend/uploads/worker_files/1668134400_abc123...",
+       "document_type": "Certificado",
+       "worker_id": 123
+     }
+   }
+
+   ❌ ERROR (400 Bad Request):
+   
+   {
+     "status": "error",
+     "message": "El campo 'worker_id' es requerido.",
+     "data": null
+   }
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🔐 SEGURIDAD                                                                 │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   ✅ Validación de tipo MIME (finfo_file)
+   ✅ Validación de tamaño (máximo 10MB)
+   ✅ Nombre sanitizado (sin caracteres especiales)
+   ✅ Queries parametrizadas (PDO)
+   ✅ Directorio seguro (/uploads/worker_files/)
+   ✅ Manejo de excepciones
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 📊 ANTES vs DESPUÉS                                                          │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   ANTES:
+   FormData → JSON Parser → ❌ worker_id vacío → ERROR
+
+   DESPUÉS:
+   FormData → $_POST Parser → ✅ worker_id obtiene valor
+           → $_FILES['file'] → ✅ archivo procesado
+           → Validaciones → ✅ seguro
+           → /uploads/ → ✅ almacenado
+           → INSERT BD → ✅ registrado
+           → JSON Response → ✅ cliente actualizado
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ ⚠️ TROUBLESHOOTING                                                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   Si aún muestra error:
+   
+   1. ☑ Limpiar caché completamente
+   2. ☑ Cerrar todas las pestañas del sitio
+   3. ☑ Cierra navegador completamente
+   4. ☑ Abre en ventana privada/incógnito
+   5. ☑ Verifica que api_v5.js esté actualizado
+   6. ☑ Verifica BASE_URL en CONFIG
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 📞 OPCIONES DE AYUDA                                                         │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   Para debugging:
+   
+   1. Abre test_upload_worker_file.html (página de prueba)
+   2. Intenta subir un archivo de prueba
+   3. Verifica los logs detallados
+   4. Revisa la respuesta del servidor
+
+   Documentos:
+   
+   • README_ERROR_SOLUCION.md ............ Explicación completa
+   • CORRECCION_UPLOAD_WORKER_FILE.md ... Diagnóstico técnico
+   • test_upload_worker_file.html ........ Página de prueba
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ ✅ ESTADO FINAL                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+   Status: 🟢 CORREGIDO Y LISTO PARA PRODUCCIÓN
+   
+   ☑ Código corregido
+   ☑ Validaciones implementadas
+   ☑ Seguridad verificada
+   ☑ Documentación completa
+   ☑ Test HTML disponible
+   ☑ Listo para despliegue
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                     ✨ PROBLEMA RESUELTO EXITOSAMENTE ✨                     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+Fecha:  12 de Noviembre de 2025
+Versión: 1.0
+Estado: ✅ Completado

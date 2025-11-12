@@ -479,6 +479,43 @@ body {
 	padding: 16px;
 }
 
+/* Mobile Personal Files Cards */
+.mobile-personal-files-container {
+	background: #f8f9fa;
+}
+
+.mobile-personal-file-card {
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+.mobile-personal-file-card .card-header {
+	border: none;
+	padding: 12px 16px;
+	background: linear-gradient(45deg, #6c757d, #495057) !important;
+}
+
+.mobile-personal-file-card .card-body {
+	padding: 16px;
+}
+
+.mobile-personal-file-card .card-header h6 {
+	margin-bottom: 0;
+	color: white;
+}
+
+/* Table Secondary Header for Personal Files */
+.table-secondary {
+	background: linear-gradient(45deg, #6c757d, #495057) !important;
+	color: white;
+}
+
+.table-secondary th {
+	color: white !important;
+	font-weight: 600;
+}
+
 .mobile-doc-item {
 	background: white;
 	border: 1px solid #e9ecef;

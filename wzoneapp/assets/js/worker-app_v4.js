@@ -526,6 +526,9 @@ class WorkerApp {
             // Load worker documents
             await this.loadWorkerDocuments();
             
+            // Load worker personal files
+            await this.loadWorkerPersonalFiles();
+            
             // Load available manuals
             await this.loadWorkerManuals();
             
@@ -684,6 +687,27 @@ class WorkerApp {
     }
 
     /**
+     * Load worker personal files from worker_files table
+     */
+    async loadWorkerPersonalFiles() {
+        const filesContainer = document.getElementById('workerUploadedFiles');
+        if (!filesContainer) return;
+
+        try {
+            const workerId = this.auth.getCurrentWorkerId();
+            console.log('Loading personal files for worker:', workerId);
+            
+            const files = await this.api.getWorkerPersonalFiles(workerId);
+            console.log('Received personal files:', files);
+            
+            filesContainer.innerHTML = this.renderWorkerPersonalFiles(files);
+        } catch (error) {
+            console.error('Load worker personal files error:', error);
+            filesContainer.innerHTML = this.renderError('Error al cargar archivos personales: ' + error.message);
+        }
+    }
+
+    /**
      * Load worker manuals
      */
     async loadWorkerManuals() {
@@ -814,6 +838,114 @@ class WorkerApp {
         }
         
         return weekYear;
+    }
+
+    /**
+     * Render worker personal files
+     */
+    renderWorkerPersonalFiles(files) {
+        if (!files || files.length === 0) {
+            return this.renderEmpty('No hay archivos personales disponibles', 'file-earmark-x');
+        }
+
+        // Desktop table view
+        const tableRows = files.map(file => {
+            const fecha = file.fecha_formateada || 'N/A';
+            
+            return `
+                <tr class="d-none d-md-table-row">
+                    <td class="fw-semibold">${file.document_type || 'Documento'}</td>
+                    <td class="text-muted small">${file.file_name || 'Sin nombre'}</td>
+                    <td class="text-center small">${file.office || 'N/A'}</td>
+                    <td class="text-center small">${fecha}</td>
+                    <td class="text-center">
+                        <div class="btn-group" role="group">
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-primary" 
+                                    onclick="workerApp.viewPersonalFile(${file.id})" 
+                                    title="Ver ${file.document_type}">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                            <button type="button" 
+                                    class="btn btn-sm btn-outline-success" 
+                                    onclick="workerApp.downloadPersonalFile(${file.id})" 
+                                    title="Descargar ${file.document_type}">
+                                <i class="bi bi-download"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        // Mobile card layout
+        const mobileCards = files.map(file => {
+            const fecha = file.fecha_formateada || 'N/A';
+            
+            return `
+                <div class="mobile-personal-file-card d-md-none mb-3">
+                    <div class="card">
+                        <div class="card-header bg-secondary text-white">
+                            <h6 class="mb-0 fw-bold">${file.document_type || 'Documento'}</h6>
+                        </div>
+                        <div class="card-body p-3">
+                            <p class="text-muted small mb-2"><strong>Archivo:</strong> ${file.file_name || 'Sin nombre'}</p>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <small class="text-muted">Oficina:</small><br>
+                                    <small class="fw-semibold">${file.office || 'N/A'}</small>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Fecha:</small><br>
+                                    <small class="fw-semibold">${fecha}</small>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" 
+                                        class="btn btn-outline-primary btn-sm flex-fill" 
+                                        onclick="workerApp.viewPersonalFile(${file.id})" 
+                                        title="${file.document_type}">
+                                    <i class="bi bi-eye me-2"></i>
+                                    Ver
+                                </button>
+                                <button type="button" 
+                                        class="btn btn-outline-success btn-sm flex-fill" 
+                                        onclick="workerApp.downloadPersonalFile(${file.id})" 
+                                        title="Descargar ${file.document_type}">
+                                    <i class="bi bi-download me-2"></i>
+                                    Descargar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <!-- Desktop Table View -->
+            <div class="table-responsive d-none d-md-block">
+                <table class="table table-hover mb-0">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th scope="col">TIPO DE DOCUMENTO</th>
+                            <th scope="col">NOMBRE DEL ARCHIVO</th>
+                            <th scope="col" class="text-center">OFICINA</th>
+                            <th scope="col" class="text-center">FECHA</th>
+                            <th scope="col" class="text-center">ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${tableRows}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Mobile Card View -->
+            <div class="mobile-personal-files-container d-md-none">
+                ${mobileCards}
+            </div>
+        `;
     }
 
     /**
@@ -1126,6 +1258,8 @@ class WorkerApp {
             await this.downloadDocument(this.currentPdf.documentId);
         } else if (this.currentPdf && this.currentPdf.manualId) {
             await this.downloadManual(this.currentPdf.manualId);
+        } else if (this.currentPdf && this.currentPdf.personalFileId) {
+            await this.downloadPersonalFile(this.currentPdf.personalFileId);
         } else if (this.currentPdf) {
             // Fallback to direct download
             const link = document.createElement('a');
@@ -1136,6 +1270,84 @@ class WorkerApp {
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
+        }
+    }
+
+    /**
+     * View personal file
+     */
+    async viewPersonalFile(fileId) {
+        try {
+            const workerId = this.auth.getCurrentWorkerId();
+            const files = await this.api.getWorkerPersonalFiles(workerId);
+            const file = files.find(f => f.id == fileId);
+            
+            if (!file) {
+                this.showError('Archivo no encontrado');
+                return;
+            }
+            
+            const fileName = file.file_name;
+            const url = this.api.getPersonalFileDirectUrl(file.file_path);
+            const modal = new bootstrap.Modal(document.getElementById('pdfModal'));
+            const pdfViewer = document.getElementById('pdfViewer');
+            const pdfTitle = document.getElementById('pdfTitle');
+            
+            pdfTitle.textContent = `${file.document_type} - ${fileName}`;
+            pdfViewer.src = url;
+            
+            // Store current PDF info for download
+            this.currentPdf = { 
+                url, 
+                filename: fileName,
+                personalFileId: fileId,
+                file: file
+            };
+            
+            modal.show();
+            
+            // Log activity
+            await this.api.logWorkerActivity(workerId, 'view_personal_file', `Visualizó archivo personal: ${fileName} (${file.document_type})`);
+            
+        } catch (error) {
+            console.error('View personal file error:', error);
+            this.showError('Error al visualizar el archivo: ' + error.message);
+        }
+    }
+
+    /**
+     * Download personal file
+     */
+    async downloadPersonalFile(fileId) {
+        try {
+            const workerId = this.auth.getCurrentWorkerId();
+            const files = await this.api.getWorkerPersonalFiles(workerId);
+            const file = files.find(f => f.id == fileId);
+            
+            if (!file) {
+                this.showError('Archivo no encontrado');
+                return;
+            }
+            
+            const fileName = file.file_name;
+            const url = this.api.getPersonalFileDirectUrl(file.file_path);
+            
+            // Create download link
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName;
+            link.target = '_blank';
+            
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            // Log activity
+            await this.api.logWorkerActivity(workerId, 'download_personal_file', `Descargó archivo personal: ${fileName} (${file.document_type})`);
+            
+        } catch (error) {
+            console.error('Download personal file error:', error);
+            this.showError('Error al descargar el archivo: ' + error.message);
         }
     }
 
